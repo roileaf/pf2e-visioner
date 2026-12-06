@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Calendar moon without Animater.** The Outdoor Sky preset has a new **Follow calendar moon** option that picks starlight, crescent, half or full moon from Calendaria's or Simple Calendar Reborn's moon phase and updates the scene when the phase changes. Daylight Through Opening regions cast a dim moonbeam along their facing under a full or gibbous calendar moon. With Animater active, Animater's sun and moon still take over.
+
 ## [8.16.0] - 2026-12-06
 
 ### Added

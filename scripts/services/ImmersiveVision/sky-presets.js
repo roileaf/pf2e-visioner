@@ -9,7 +9,8 @@ export const SKY_PRESETS = Object.freeze({
   full: { darkness: 0.55, color: '#b5c5ec' },
 });
 
-export const SKY_PRESET_KEYS = Object.freeze(Object.keys(SKY_PRESETS));
+export const CALENDAR_SKY_PRESET = 'calendar';
+export const SKY_PRESET_KEYS = Object.freeze([...Object.keys(SKY_PRESETS), CALENDAR_SKY_PRESET]);
 
 export function skyPresetEnvironmentChanges(presetKey) {
   const preset = SKY_PRESETS[presetKey];
@@ -32,10 +33,10 @@ export function skyPresetFromChanges(changes, moduleId) {
   return flags[SKY_PRESET_FLAG];
 }
 
-export function mergeSkyPresetIntoUpdate(changes, moduleId, merge) {
+export function mergeSkyPresetIntoUpdate(changes, moduleId, merge, resolve = (key) => key) {
   const presetKey = skyPresetFromChanges(changes, moduleId);
   if (presetKey === undefined) return false;
-  const environmentChanges = skyPresetEnvironmentChanges(presetKey);
+  const environmentChanges = skyPresetEnvironmentChanges(resolve(presetKey));
   if (!environmentChanges) return false;
   merge(changes, environmentChanges);
   return true;
@@ -73,4 +74,12 @@ export function sceneDarknessFollowsAnimater(scene, { modules = game.modules, se
   if (!scene || scene.environment?.darknessLock === true) return false;
   if (animaterSceneIsUnderground(scene)) return false;
   return animaterDarknessBySunEnabled(modules, settings);
+}
+
+export function calendarSkyChanges(scene, presetKey, { moduleId, syncsWithClock, followsAnimater }) {
+  if (scene?.flags?.[moduleId]?.[SKY_PRESET_FLAG] !== CALENDAR_SKY_PRESET) return null;
+  if (syncsWithClock(scene) || followsAnimater(scene)) return null;
+  const changes = skyPresetEnvironmentChanges(presetKey);
+  if (!changes || scene.environment?.darknessLevel === changes.environment.darknessLevel) return null;
+  return changes;
 }

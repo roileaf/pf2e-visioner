@@ -296,7 +296,8 @@
                     "starlight": "星光",
                     "crescent": "新月",
                     "half": "半月",
-                    "full": "满月"
+                    "full": "满月",
+                    "calendar": "跟随日历月相"
                 }
             }
         },

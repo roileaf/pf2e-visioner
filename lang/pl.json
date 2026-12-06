@@ -709,7 +709,8 @@
           "starlight": "Światło gwiazd",
           "crescent": "Sierp księżyca",
           "half": "Półksiężyc",
-          "full": "Pełnia"
+          "full": "Pełnia",
+          "calendar": "Według księżyca z kalendarza"
         }
       }
     },

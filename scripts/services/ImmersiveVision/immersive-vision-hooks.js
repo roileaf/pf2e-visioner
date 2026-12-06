@@ -12,7 +12,14 @@ import { createBandLightSourceClass } from './band-light-source.js';
 import { registerImmersiveVisionConfigHooks } from './immersive-vision-config.js';
 import { actorHasDarkvision, clearNightEyes, syncNightEyes } from './night-eyes.js';
 import { PeripheralVisionController, resolveFocusToken } from './peripheral-vision.js';
-import { mergeSkyPresetIntoUpdate, sceneDarknessFollowsAnimater } from './sky-presets.js';
+import { calendarMoonLit, calendarMoonSky, skyPresetForMoonLit } from './calendar-moon.js';
+import {
+  CALENDAR_SKY_PRESET,
+  calendarSkyChanges,
+  mergeSkyPresetIntoUpdate,
+  sceneDarknessFollowsAnimater,
+  sceneSyncsDarknessWithClock,
+} from './sky-presets.js';
 import { applyVisionEdgeSoftness } from './soft-vision-edges.js';
 import { resolveProfile, VISION_PROFILES } from './vision-profiles.js';
 
@@ -203,11 +210,20 @@ function syncAnimaterShafts(entries, sun, sunlight) {
   return syncLightSources({ wanted, active: shaftSources, createSource: createBandLightSource });
 }
 
+function animaterActive() {
+  return game.modules?.get?.(ANIMATER_MODULE_ID)?.active === true;
+}
+
+function skyLight(scene) {
+  if (animaterActive()) return animaterApi('sun', scene);
+  return calendarMoonSky(calendarMoonLit());
+}
+
 function refreshDaylightOpenings() {
   if (!canvas?.ready || !canvas.scene) return;
   const hadSources = daylightSources.size + shaftSources.size > 0;
   const entries = collectDaylightBehaviors(canvas.regions?.placeables, DAYLIGHT_BEHAVIOR_TYPE);
-  const sun = animaterApi('sun', canvas.scene);
+  const sun = skyLight(canvas.scene);
   const sunlight = animaterApi('sunlight', canvas.scene);
   const count = syncRegionOpenings(entries, sun, sunlight) + syncAnimaterShafts(entries, sun, sunlight);
   if (count || hadSources) canvas.perception.update({ refreshLighting: true, refreshVision: true });
@@ -229,11 +245,38 @@ function onRefreshToken(token, flags) {
   }
 }
 
+function resolveSkyPreset(presetKey) {
+  return presetKey === CALENDAR_SKY_PRESET ? skyPresetForMoonLit(calendarMoonLit()) : presetKey;
+}
+
 function onPreUpdateScene(scene, changes) {
   if (!game.user.isGM || sceneDarknessFollowsAnimater(scene)) return;
-  mergeSkyPresetIntoUpdate(changes, MODULE_ID, (target, source) =>
-    foundry.utils.mergeObject(target, source, { inplace: true }),
+  mergeSkyPresetIntoUpdate(
+    changes,
+    MODULE_ID,
+    (target, source) => foundry.utils.mergeObject(target, source, { inplace: true }),
+    resolveSkyPreset,
   );
+}
+
+function refreshCalendarSkies() {
+  if (!game.users?.activeGM?.isSelf) return;
+  const presetKey = skyPresetForMoonLit(calendarMoonLit());
+  if (!presetKey) return;
+  const options = {
+    moduleId: MODULE_ID,
+    syncsWithClock: sceneSyncsDarknessWithClock,
+    followsAnimater: (scene) => sceneDarknessFollowsAnimater(scene),
+  };
+  for (const scene of game.scenes ?? []) {
+    const changes = calendarSkyChanges(scene, presetKey, options);
+    if (changes) scene.update(changes);
+  }
+}
+
+function onUpdateWorldTime() {
+  refreshCalendarSkies();
+  if (!animaterActive()) refreshDaylightOpenings();
 }
 
 function onRegionChange(document) {
@@ -275,6 +318,8 @@ export function registerImmersiveVisionHooks() {
   });
   Hooks.on('canvasTearDown', onCanvasTearDown);
   Hooks.on('preUpdateScene', onPreUpdateScene);
+  Hooks.on('updateWorldTime', onUpdateWorldTime);
+  Hooks.on('calendaria.ready', onUpdateWorldTime);
   Hooks.on('controlToken', () => {
     darkAdaptation.reset();
     scheduleTokenRefresh();

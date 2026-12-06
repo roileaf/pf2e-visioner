@@ -93,7 +93,9 @@ the token configuration's **Vision** tab.
 
 **Outdoor Sky** in Scene Configuration → Environment sets darkness level and
 moon color for starlight, crescent, half or full moon on save. Moonlit presets
-are dim light, starlight is darkness. Scenes that sync darkness with the PF2e
+are dim light, starlight is darkness. **Follow calendar moon** picks the preset
+from Calendaria's or Simple Calendar Reborn's moon phase and updates it when
+the phase changes (not on scenes synced to the PF2e clock). Scenes that sync darkness with the PF2e
 world clock will have their darkness overridden by the clock. When Animater's
 **Darkness follows the sun** drives a scene's darkness, the preset is turned
 off for that scene and Animater's sun and moon take over.
@@ -116,7 +118,8 @@ the opening faces inward (0° = north, clockwise), its reach, spread, bright
 portion and color. With **Animater** active and **Follow Animater Sun** on (the
 default), the light follows Animater's sun while it shines in through the
 opening (within 90° of its facing) and moves with the clock; otherwise it uses
-the facing. It shines only while the scene darkness is at or below **Max
+the facing. Without Animater, a full or gibbous moon from Calendaria or Simple
+Calendar Reborn casts a dim moonbeam along the facing at night. It shines only while the scene darkness is at or below **Max
 Outdoor Darkness**, is never saved as a scene light, and counts as real light
 for A.V.S. Use an *Adjust Darkness Level* region to keep the interior dark.
 

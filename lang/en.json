@@ -754,7 +754,8 @@
           "starlight": "Starlight",
           "crescent": "Crescent moon",
           "half": "Half moon",
-          "full": "Full moon"
+          "full": "Full moon",
+          "calendar": "Follow calendar moon"
         }
       }
     },

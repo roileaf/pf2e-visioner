@@ -44,17 +44,24 @@ export function resolveOpeningDirection(system, sun) {
   return sunEnters(sun, direction) ? Number(sun.toward) : direction;
 }
 
-function moonbeamFor(system, sun) {
-  if (system.followSun === false || !isBrightMoon(sun)) return false;
-  return sunEnters(sun, finiteOr(system.direction, 0));
+function moonHasDirection(sun) {
+  return sun?.toward !== null && sun?.toward !== undefined && Number.isFinite(Number(sun.toward));
+}
+
+function moonbeamDirection(system, sun) {
+  if (system.followSun === false || !isBrightMoon(sun)) return null;
+  const facing = finiteOr(system.direction, 0);
+  if (!moonHasDirection(sun)) return facing;
+  return sunEnters(sun, facing) ? Number(sun.toward) : null;
 }
 
 function openingBeam(system, sceneDarkness, sun) {
   if (outdoorIsDaylit(sceneDarkness, system.maxOutdoorDarkness)) {
     return { direction: resolveOpeningDirection(system, sun), brightFraction: finiteOr(system.brightFraction, 0.4), color: system.color, alpha: DAYLIGHT_ALPHA };
   }
-  if (!moonbeamFor(system, sun)) return null;
-  return { direction: Number(sun.toward), brightFraction: 0, color: MOONLIGHT_COLOR, alpha: MOONBEAM_ALPHA };
+  const direction = moonbeamDirection(system, sun);
+  if (direction === null) return null;
+  return { direction, brightFraction: 0, color: MOONLIGHT_COLOR, alpha: MOONBEAM_ALPHA };
 }
 
 export function openingLightData({ region, behavior, distancePixels, sceneDarkness, sun = null }) {

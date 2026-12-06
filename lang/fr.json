@@ -339,7 +339,8 @@
           "starlight": "Lumière des étoiles",
           "crescent": "Croissant de lune",
           "half": "Demi-lune",
-          "full": "Pleine lune"
+          "full": "Pleine lune",
+          "calendar": "Suivre la lune du calendrier"
         }
       }
     },
