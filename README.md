@@ -61,6 +61,65 @@ sustain within their range, transitions crossfade, and audio fades out after
 400 ms without a scroll step. Sustaining uses loops rather than time stretching.
 Disabling the timeline restores the single clip per Shift-held interaction.
 
+## Immersive vision
+
+Optional visual effects that make darkness and sight feel more physical. They
+never change visibility states, A.V.S. results or PF2e rules, and all start off.
+
+Each player can turn these on for themselves under **Configure Settings →
+PF2E Visioner**:
+
+- **Peripheral Vision** and **Peripheral Vision Strength**: blur, gray and
+  darken the view toward the screen edges around your token.
+- **Vision Edge Softness**: soften line-of-sight edges at walls.
+
+The GM sets these under **PF2E Visioner Settings → Vision → Immersive Vision**:
+
+- **Creature Vision Profiles**: recolor each player's view to match their
+  token's eyes.
+- **Default Vision Profile**: profile for tokens that don't choose one.
+  *Automatic* picks Elf, Dwarf, Canid or Felid from PF2e traits.
+- **Dark Adaptation** and **Dark Adaptation Time**: a player's view starts dark
+  when their token walks into darkness and adjusts over time; light briefly
+  overexposes. The time is for human eyes; each creature's profile adapts
+  faster (dwarves, canids, felids, owls) or at that pace, even when Creature
+  Vision Profiles is off.
+- **Night Eyes: Glimpses**: concealed creatures look blurred and gray.
+- **Night Eyes: Silhouettes**: creatures with bright light behind them look
+  dark to viewers without darkvision.
+
+Each token can pick its own profile (Human, Elf, Dwarf, Canid, Felid, Owl) in
+the token configuration's **Vision** tab.
+
+**Outdoor Sky** in Scene Configuration → Environment sets darkness level and
+moon color for starlight, crescent, half or full moon on save. Moonlit presets
+are dim light, starlight is darkness. Scenes that sync darkness with the PF2e
+world clock will have their darkness overridden by the clock. When Animater's
+**Darkness follows the sun** drives a scene's darkness, the preset is turned
+off for that scene and Animater's sun and moon take over.
+
+With Animater's painted roofs, Peripheral Vision, Creature Vision Profiles and
+Dark Adaptation also apply to the roofs.
+
+**Animater Window Light** (GM, on by default): with Animater, sunlight through
+windows and open doors becomes real light wherever it lands in a dark space,
+such as an interior darkened by an *Adjust Darkness Level* region, and moves
+with Animater's sun. A full or gibbous moon casts dim moonbeams the same way,
+also through Daylight Through Opening regions that follow the sun.
+Animater draws the shafts and moonbeams; Visioner adds only uncolored light so
+A.V.S. and vision see bright and dim light there. A Daylight Through Opening
+region over a window Animater lights does the same.
+
+The **Daylight Through Opening** region behavior lets daylight into a dark
+interior. Draw a region over the cave mouth or window and set the direction
+the opening faces inward (0° = north, clockwise), its reach, spread, bright
+portion and color. With **Animater** active and **Follow Animater Sun** on (the
+default), the light follows Animater's sun while it shines in through the
+opening (within 90° of its facing) and moves with the clock; otherwise it uses
+the facing. It shines only while the scene darkness is at or below **Max
+Outdoor Darkness**, is never saved as a scene light, and counts as real light
+for A.V.S. Use an *Adjust Darkness Level* region to keep the interior dark.
+
 ## Local automated tests
 
 From a source checkout, run `npm ci` and `npx playwright install chromium`, then

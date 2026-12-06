@@ -830,6 +830,131 @@ export const DEFAULT_SETTINGS = {
     default: 'none',
   },
 
+  peripheralVisionEnabled: {
+    name: 'PF2E_VISIONER.SETTINGS.PERIPHERAL_VISION_ENABLED.name',
+    hint: 'PF2E_VISIONER.SETTINGS.PERIPHERAL_VISION_ENABLED.hint',
+    scope: 'client',
+    config: true,
+    restricted: false,
+    type: Boolean,
+    default: false,
+  },
+
+  peripheralVisionStrength: {
+    name: 'PF2E_VISIONER.SETTINGS.PERIPHERAL_VISION_STRENGTH.name',
+    hint: 'PF2E_VISIONER.SETTINGS.PERIPHERAL_VISION_STRENGTH.hint',
+    scope: 'client',
+    config: true,
+    restricted: false,
+    type: Number,
+    range: {
+      min: 0.1,
+      max: 1,
+      step: 0.05,
+    },
+    default: 0.6,
+  },
+
+  visionProfilesEnabled: {
+    name: 'PF2E_VISIONER.SETTINGS.VISION_PROFILES_ENABLED.name',
+    hint: 'PF2E_VISIONER.SETTINGS.VISION_PROFILES_ENABLED.hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    type: Boolean,
+    default: false,
+  },
+
+  defaultVisionProfile: {
+    name: 'PF2E_VISIONER.SETTINGS.DEFAULT_VISION_PROFILE.name',
+    hint: 'PF2E_VISIONER.SETTINGS.DEFAULT_VISION_PROFILE.hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    type: String,
+    choices: {
+      auto: 'PF2E_VISIONER.IMMERSIVE.PROFILES.auto',
+      default: 'PF2E_VISIONER.IMMERSIVE.PROFILES.default',
+      human: 'PF2E_VISIONER.IMMERSIVE.PROFILES.human',
+      elf: 'PF2E_VISIONER.IMMERSIVE.PROFILES.elf',
+      dwarf: 'PF2E_VISIONER.IMMERSIVE.PROFILES.dwarf',
+      canid: 'PF2E_VISIONER.IMMERSIVE.PROFILES.canid',
+      felid: 'PF2E_VISIONER.IMMERSIVE.PROFILES.felid',
+      owl: 'PF2E_VISIONER.IMMERSIVE.PROFILES.owl',
+    },
+    default: 'auto',
+  },
+
+  darkAdaptationEnabled: {
+    name: 'PF2E_VISIONER.SETTINGS.DARK_ADAPTATION_ENABLED.name',
+    hint: 'PF2E_VISIONER.SETTINGS.DARK_ADAPTATION_ENABLED.hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    type: Boolean,
+    default: false,
+  },
+
+  darkAdaptationSeconds: {
+    name: 'PF2E_VISIONER.SETTINGS.DARK_ADAPTATION_SECONDS.name',
+    hint: 'PF2E_VISIONER.SETTINGS.DARK_ADAPTATION_SECONDS.hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    type: Number,
+    range: {
+      min: 2,
+      max: 30,
+      step: 1,
+    },
+    default: 8,
+  },
+
+  nightEyesGlimpse: {
+    name: 'PF2E_VISIONER.SETTINGS.NIGHT_EYES_GLIMPSE.name',
+    hint: 'PF2E_VISIONER.SETTINGS.NIGHT_EYES_GLIMPSE.hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    type: Boolean,
+    default: false,
+  },
+
+  nightEyesSilhouette: {
+    name: 'PF2E_VISIONER.SETTINGS.NIGHT_EYES_SILHOUETTE.name',
+    hint: 'PF2E_VISIONER.SETTINGS.NIGHT_EYES_SILHOUETTE.hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    type: Boolean,
+    default: false,
+  },
+
+  animaterWindowLight: {
+    name: 'PF2E_VISIONER.SETTINGS.ANIMATER_WINDOW_LIGHT.name',
+    hint: 'PF2E_VISIONER.SETTINGS.ANIMATER_WINDOW_LIGHT.hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    type: Boolean,
+    default: true,
+  },
+
+  visionEdgeSoftness: {
+    name: 'PF2E_VISIONER.SETTINGS.VISION_EDGE_SOFTNESS.name',
+    hint: 'PF2E_VISIONER.SETTINGS.VISION_EDGE_SOFTNESS.hint',
+    scope: 'client',
+    config: true,
+    restricted: false,
+    type: Number,
+    range: {
+      min: 0,
+      max: 30,
+      step: 1,
+    },
+    default: 0,
+  },
+
   // Camera Vision Aggregation
   enableCameraVisionAggregation: {
     name: 'PF2E_VISIONER.SETTINGS.ENABLE_CAMERA_VISION_AGGREGATION.name',

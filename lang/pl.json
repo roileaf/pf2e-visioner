@@ -684,7 +684,68 @@
       "SETTING_NAME": "Włącz automatyzację Dywersji",
       "SETTING_HINT": "Automatycznie dodawaj przyciski do wiadomości czatu Dywersji w celu zastosowania zmian widoczności."
     },
+    "IMMERSIVE": {
+      "PROFILE": {
+        "legend": "Profil widzenia",
+        "hint": "Jak oczy tego stworzenia widzą świat, gdy jest żetonem obserwującym (kolor, odcień, skupienie, szybkość adaptacji). Tylko wizualnie; zmysły nadal pochodzą z karty postaci."
+      },
+      "PROFILES": {
+        "auto": "Automatyczny (z cech)",
+        "default": "Domyślny modułu",
+        "human": "Człowiek",
+        "elf": "Elf",
+        "dwarf": "Krasnolud",
+        "canid": "Psowate (pies, wilk)",
+        "felid": "Kotowate (kot)",
+        "owl": "Sowa"
+      },
+      "SKY": {
+        "legend": "Niebo na zewnątrz (Visioner)",
+        "hint": "Przy zapisie ustawia poziom ciemności i kolor globalnego światła dla nocnego nieba. Presety z księżycem liczą się jako przyćmione światło, gwiazdy jako ciemność.",
+        "animaterControlled": "Ciemnością i światłem księżyca w tej scenie steruje opcja Animater „Ciemność podąża za słońcem”, więc ustawienie nieba jest wyłączone.",
+        "clockWarning": "Ta scena synchronizuje ciemność z zegarem świata PF2e, który nadpisze poziom ciemności.",
+        "PRESETS": {
+          "none": "Brak (ręcznie)",
+          "starlight": "Światło gwiazd",
+          "crescent": "Sierp księżyca",
+          "half": "Półksiężyc",
+          "full": "Pełnia"
+        }
+      }
+    },
     "SETTINGS": {
+      "VISION_PROFILES_ENABLED": {
+        "name": "Profile widzenia stworzeń",
+        "hint": "Barwi i zmienia kolory widoku zależnie od profilu widzenia żetonu gracza (elf, krasnolud, psowate, kotowate, sowa...). Efekt czysto wizualny."
+      },
+      "DEFAULT_VISION_PROFILE": {
+        "name": "Domyślny profil widzenia",
+        "hint": "Profil dla żetonów bez wybranego profilu. „Automatyczny” wybiera na podstawie cech PF2e (elf, krasnolud, psowaty, kotowaty)."
+      },
+      "DARK_ADAPTATION_ENABLED": {
+        "name": "Adaptacja do ciemności",
+        "hint": "Gdy żeton przechodzi ze światła w ciemność, widok jest początkowo ciemny i powoli się dostosowuje; wejście w światło na chwilę prześwietla obraz. Efekt czysto wizualny."
+      },
+      "DARK_ADAPTATION_SECONDS": {
+        "name": "Czas adaptacji (sekundy)",
+        "hint": "Jak długo oczy przyzwyczajają się do ciemności. Adaptacja do światła trwa jedną czwartą tego czasu. Profil widzenia każdego stworzenia adaptuje się szybciej lub wolniej."
+      },
+      "NIGHT_EYES_GLIMPSE": {
+        "name": "Nocne oczy: przebłyski",
+        "hint": "Stworzenia ukryte w półmroku (concealed) przed obserwatorem są rysowane jako rozmyty, szary przebłysk. Efekt wizualny; stany widoczności się nie zmieniają."
+      },
+      "ANIMATER_WINDOW_LIGHT": {
+        "name": "Światło okien z Animater",
+        "hint": "Z Animater światło słońca i jasnego księżyca wpadające przez okna i otwarte drzwi staje się prawdziwym światłem tam, gdzie pada w ciemne miejsce (np. wnętrze przyciemnione regionem Dostosuj poziom ciemności). Otwory objęte regionem Światło dzienne przez otwór pozostają pod jego kontrolą."
+      },
+      "NIGHT_EYES_SILHOUETTE": {
+        "name": "Nocne oczy: sylwetki",
+        "hint": "Stworzenia w przyćmionym świetle lub ciemności z jasnym światłem za plecami są rysowane jako ciemne sylwetki dla obserwatorów bez widzenia w ciemności. Efekt wizualny."
+      },
+      "VISION_EDGE_SOFTNESS": {
+        "name": "Miękkość krawędzi widzenia",
+        "hint": "Dodatkowe rozmycie krawędzi pola widzenia, by ściany przechodziły w ciemność łagodnie. 0 zachowuje domyślne ustawienie Foundry. Dotyczy tylko twojego klienta."
+      },
       "ENABLE_HOVER_TOOLTIPS": {
         "name": "Włącz podpowiedzi po najechaniu kursorem",
         "hint": "Pokaż podpowiedzi dotyczące statusu widoczności po najechaniu kursorem na tokeny"
@@ -1039,6 +1100,14 @@
       "STEALTH_BREAKING_ACTION_CONSEQUENCES": {
         "name": "Ujawniaj ukryte stworzenia po innych akcjach",
         "hint": "Gdy ukryte lub niewykryte stworzenie wykona akcję, zaklęcie lub test umiejętności inny niż Ukrycie się, Skradanie lub Krok, na karcie czatu pojawi się panel przerwania ukrycia, aby MG mógł ujawnić je stworzeniom, przed którymi się ukrywało. Ukrycie wynikające z ciemności lub zasłonięcia pozostaje w gestii AVS."
+      },
+      "PERIPHERAL_VISION_ENABLED": {
+        "name": "Widzenie peryferyjne",
+        "hint": "Rozmywa i odbarwia scenę w stronę krawędzi ekranu wokół kontrolowanego żetonu, dla bardziej immersyjnego widoku. Dotyczy tylko twojego klienta."
+      },
+      "PERIPHERAL_VISION_STRENGTH": {
+        "name": "Siła widzenia peryferyjnego",
+        "hint": "Jak mocno krawędzie widoku są rozmywane, odbarwiane i przyciemniane (0.1 do 1.0)."
       }
     },
     "UI": {
@@ -1440,8 +1509,40 @@
       }
     },
     "REGION_BEHAVIOR": {
+      "DAYLIGHT_OPENING": {
+        "DIRECTION": {
+          "label": "Kierunek otworu (stopnie)",
+          "hint": "Kierunek, w którym otwór jest zwrócony do wnętrza, w stopniach (0 = północ, zgodnie z ruchem wskazówek zegara). Światło dzienne pada w tę stronę, chyba że podąża za słońcem."
+        },
+        "FOLLOW_SUN": {
+          "label": "Podążaj za słońcem z Animater",
+          "hint": "Gdy Animater jest aktywny, światło słoneczne wpada zgodnie z kierunkiem słońca, o ile słońce świeci przez ten otwór (do 90° od jego kierunku). W przeciwnym razie używany jest kierunek otworu."
+        },
+        "REACH": {
+          "label": "Zasięg światła (stopy)",
+          "hint": "Jak daleko światło dzienne sięga od otworu."
+        },
+        "SPREAD": {
+          "label": "Kąt rozproszenia",
+          "hint": "Szerokość stożka światła w stopniach."
+        },
+        "BRIGHT_FRACTION": {
+          "label": "Jasna część",
+          "hint": "Część zasięgu z jasnym światłem; reszta jest przyćmiona."
+        },
+        "COLOR": {
+          "label": "Kolor światła dziennego"
+        },
+        "MAX_OUTDOOR_DARKNESS": {
+          "label": "Maks. ciemność na zewnątrz",
+          "hint": "Otwór wpuszcza światło tylko, gdy poziom ciemności sceny jest nie wyższy niż ta wartość (dzień)."
+        }
+      },
       "TYPE_LABEL": "Widoczność PF2e Visioner",
       "TYPES": {
+        "DAYLIGHT_OPENING": {
+          "label": "Światło dzienne przez otwór"
+        },
         "CONCEALMENT": {
           "label": "Ukrywanie AVS"
         },

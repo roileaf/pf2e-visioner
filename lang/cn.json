@@ -271,7 +271,68 @@
             "SETTING_HINT": "自动为<b>分神</b>聊天信息添加按钮以便应用能见度变更",
             "OPEN_RESULTS_TOOLTIP": "打开分神结果对话框，以进行单独或批量能见度变更"
         },
+        "IMMERSIVE": {
+            "PROFILE": {
+                "legend": "视觉配置",
+                "hint": "当该生物为观察标记时，其眼睛如何看世界（颜色、色调、专注、适应速度）。仅视觉效果；感官仍来自角色卡。"
+            },
+            "PROFILES": {
+                "auto": "自动（根据特征）",
+                "default": "模块默认",
+                "human": "人类",
+                "elf": "精灵",
+                "dwarf": "矮人",
+                "canid": "犬科（狗、狼）",
+                "felid": "猫科（猫）",
+                "owl": "猫头鹰"
+            },
+            "SKY": {
+                "legend": "户外天空（Visioner）",
+                "hint": "保存时为夜空设置黑暗等级和全局光照颜色。月光预设视为昏暗光线，星光视为黑暗。",
+                "animaterControlled": "Animater 的“黑暗跟随太阳”控制此场景的黑暗与月光，因此天空预设已停用。",
+                "clockWarning": "此场景的黑暗程度与PF2e世界时钟同步，时钟将覆盖黑暗等级。",
+                "PRESETS": {
+                    "none": "无（手动）",
+                    "starlight": "星光",
+                    "crescent": "新月",
+                    "half": "半月",
+                    "full": "满月"
+                }
+            }
+        },
         "SETTINGS": {
+            "VISION_PROFILES_ENABLED": {
+                "name": "生物视觉配置",
+                "hint": "根据每位玩家标记的视觉配置（精灵、矮人、犬科、猫科、猫头鹰等）为其视野着色和调色。纯视觉效果。"
+            },
+            "DEFAULT_VISION_PROFILE": {
+                "name": "默认视觉配置",
+                "hint": "未选择配置的标记所使用的配置。“自动”根据PF2e特征（精灵、矮人、犬科、猫科）选择。"
+            },
+            "DARK_ADAPTATION_ENABLED": {
+                "name": "暗适应",
+                "hint": "当你的标记从光亮走入黑暗时，视野先变暗再慢慢适应；走入光亮时会短暂过曝。纯视觉效果。"
+            },
+            "DARK_ADAPTATION_SECONDS": {
+                "name": "暗适应时间（秒）",
+                "hint": "眼睛适应黑暗所需的时间。适应光亮需要其四分之一。每种生物的视觉配置适应速度不同。"
+            },
+            "NIGHT_EYES_GLIMPSE": {
+                "name": "夜视：一瞥",
+                "hint": "对观察标记处于隐蔽（concealed）状态的生物会显示为模糊的灰色身影。纯视觉效果，不改变可见性状态。"
+            },
+            "ANIMATER_WINDOW_LIGHT": {
+                "name": "Animater 窗户光",
+                "hint": "启用 Animater 时，透过窗户和敞开的门照入的阳光和明亮月光，在落入黑暗空间（例如被“调整黑暗等级”区域变暗的室内）时会成为真实光源。被“开口日光”区域覆盖的开口仍由该区域处理。"
+            },
+            "NIGHT_EYES_SILHOUETTE": {
+                "name": "夜视：剪影",
+                "hint": "站在昏暗光线或黑暗中、身后有明亮光源的生物，对没有黑暗视觉的观察者显示为黑色剪影。纯视觉效果。"
+            },
+            "VISION_EDGE_SOFTNESS": {
+                "name": "视野边缘柔化",
+                "hint": "为视线边缘增加额外模糊，使墙壁渐隐入黑暗而非生硬截断。0为Foundry默认。仅影响你的客户端。"
+            },
           "STEALTH_BREAKING_ACTION_CONSEQUENCES": {
             "name": "其他行动后揭示潜行生物",
             "hint": "当隐藏或未察觉的生物发布躲藏、潜行或跨步以外的行动、法术或技能检定时，在其聊天卡上显示潜行中断面板，让GM可以向其躲避的生物揭示它。由黑暗或遮蔽造成的隐藏或未察觉仍由AVS处理。"
@@ -477,6 +538,14 @@
             "DIM_LIGHTING_THRESHOLD": {
                 "name": "昏暗光照阈值",
                 "hint": "确定昏暗光照的默认阈值（0.0-1.0）。低于该值的光亮被视为昏暗光照。该项设置可以在每个场景配置中进行单独设置。"
+            },
+            "PERIPHERAL_VISION_ENABLED": {
+                "name": "周边视觉",
+                "hint": "以你控制的标记为中心，向屏幕边缘模糊并降低场景饱和度，带来更沉浸的视野。仅影响你的客户端。"
+            },
+            "PERIPHERAL_VISION_STRENGTH": {
+                "name": "周边视觉强度",
+                "hint": "视野边缘模糊、去色和变暗的程度（0.1 到 1.0）。"
             },
             "AVS_CHANGES_INDICATOR_SIZE": {
                 "CHOICES": {
@@ -970,6 +1039,35 @@
             }
         },
         "REGION_BEHAVIOR": {
+            "DAYLIGHT_OPENING": {
+                "DIRECTION": {
+                    "label": "开口朝向（度）",
+                    "hint": "开口朝向内部的方向，单位为度（0 = 北，顺时针）。除非跟随太阳，日光沿此方向照入。"
+                },
+                "FOLLOW_SUN": {
+                    "label": "跟随 Animater 太阳",
+                    "hint": "启用 Animater 时，只要太阳从此开口照入（与其朝向相差 90° 以内），阳光便沿太阳方向射入；否则使用开口朝向。"
+                },
+                "REACH": {
+                    "label": "日光距离（尺）",
+                    "hint": "日光从开口处延伸的距离。"
+                },
+                "SPREAD": {
+                    "label": "扩散角度",
+                    "hint": "日光锥的宽度（度）。"
+                },
+                "BRIGHT_FRACTION": {
+                    "label": "明亮部分",
+                    "hint": "距离中明亮光线所占比例，其余为昏暗光线。"
+                },
+                "COLOR": {
+                    "label": "日光颜色"
+                },
+                "MAX_OUTDOOR_DARKNESS": {
+                    "label": "户外最大黑暗度",
+                    "hint": "仅当场景黑暗等级不高于此值（白天）时，开口才会透入光线。"
+                }
+            },
             "TYPE_LABEL": "PF2e Visioner 能见度",
             "VISIBILITY_STATE": {
                 "label": "能见度状态",
@@ -986,6 +1084,9 @@
             "VISIBILITY_UPDATED": "区域能见度已更新{count}个指示物能见度关系",
             "UPDATE_ERROR": "未能更新区域能见度关系",
             "TYPES": {
+                "DAYLIGHT_OPENING": {
+                    "label": "洞口日光"
+                },
                 "VISIBILITY": {
                     "label": "视野能见度"
                 },

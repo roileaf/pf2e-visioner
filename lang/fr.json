@@ -314,7 +314,68 @@
       "SETTING_NAME": "Activer l'automatisation de Créer une diversion",
       "SETTING_HINT": "Ajouter automatiquement des boutons pour Créer une diversion dans les messages de la conversation pour appliquer les changements de visibilité"
     },
+    "IMMERSIVE": {
+      "PROFILE": {
+        "legend": "Profil de vision",
+        "hint": "Comment les yeux de cette créature voient le monde quand elle est le jeton observateur (couleur, teinte, concentration, vitesse d'adaptation). Visuel uniquement ; les sens viennent toujours de la fiche."
+      },
+      "PROFILES": {
+        "auto": "Automatique (selon les traits)",
+        "default": "Défaut du module",
+        "human": "Humain",
+        "elf": "Elfe",
+        "dwarf": "Nain",
+        "canid": "Canidé (chien, loup)",
+        "felid": "Félidé (chat)",
+        "owl": "Chouette"
+      },
+      "SKY": {
+        "legend": "Ciel extérieur (Visioner)",
+        "hint": "À l'enregistrement, règle le niveau d'obscurité et la couleur de la lumière globale pour un ciel nocturne. Les préréglages lunaires comptent comme lumière faible, la lumière des étoiles comme obscurité.",
+        "animaterControlled": "L’option d’Animater « L’obscurité suit le soleil » contrôle l’obscurité et le clair de lune de cette scène ; le préréglage du ciel est donc désactivé.",
+        "clockWarning": "Cette scène synchronise l'obscurité avec l'horloge du monde PF2e, qui écrasera le niveau d'obscurité.",
+        "PRESETS": {
+          "none": "Aucun (manuel)",
+          "starlight": "Lumière des étoiles",
+          "crescent": "Croissant de lune",
+          "half": "Demi-lune",
+          "full": "Pleine lune"
+        }
+      }
+    },
     "SETTINGS": {
+      "VISION_PROFILES_ENABLED": {
+        "name": "Profils de vision des créatures",
+        "hint": "Teinte et recolore votre vue de chaque joueur selon le profil de vision de son jeton (elfe, nain, canidé, félidé, chouette...). Purement visuel."
+      },
+      "DEFAULT_VISION_PROFILE": {
+        "name": "Profil de vision par défaut",
+        "hint": "Profil utilisé par les jetons sans profil choisi. « Automatique » choisit selon les traits PF2e (elfe, nain, canin, félin)."
+      },
+      "DARK_ADAPTATION_ENABLED": {
+        "name": "Adaptation à l'obscurité",
+        "hint": "Quand votre jeton passe de la lumière à l'obscurité, la vue commence sombre puis s'ajuste lentement ; entrer dans la lumière surexpose brièvement. Purement visuel."
+      },
+      "DARK_ADAPTATION_SECONDS": {
+        "name": "Durée d'adaptation (secondes)",
+        "hint": "Temps nécessaire aux yeux pour s'adapter à l'obscurité. L'adaptation à la lumière prend un quart de ce temps. Le profil de vision de chaque créature s'adapte plus ou moins vite."
+      },
+      "NIGHT_EYES_GLIMPSE": {
+        "name": "Yeux nocturnes : aperçus",
+        "hint": "Les créatures masquées (concealed) pour le jeton observateur sont dessinées comme un aperçu flou et gris. Purement visuel ; les états de visibilité ne changent pas."
+      },
+      "ANIMATER_WINDOW_LIGHT": {
+        "name": "Lumière des fenêtres d’Animater",
+        "hint": "Avec Animater, la lumière du soleil et d’une lune brillante passant par les fenêtres et portes ouvertes devient une vraie lumière là où elle tombe dans un espace sombre (par exemple un intérieur assombri par une région Ajuster le niveau d’obscurité). Les ouvertures couvertes par une région Lumière du jour par une ouverture restent gérées par celle-ci."
+      },
+      "NIGHT_EYES_SILHOUETTE": {
+        "name": "Yeux nocturnes : silhouettes",
+        "hint": "Les créatures dans une lumière faible ou l'obscurité avec une lumière vive derrière elles apparaissent en silhouettes sombres pour les observateurs sans vision dans le noir. Purement visuel."
+      },
+      "VISION_EDGE_SOFTNESS": {
+        "name": "Douceur des bords de vision",
+        "hint": "Flou supplémentaire sur les bords de la ligne de vue pour que les murs se fondent dans l'obscurité. 0 garde le réglage par défaut de Foundry. N'affecte que votre client."
+      },
       "ENABLE_HOVER_TOOLTIPS": {
         "name": "Activer les infobulles au survol",
         "hint": "Montre les infobulles du statut de visibilité au survol des jetons (nécessite un redémarrage)"
@@ -619,6 +680,14 @@
       "STEALTH_BREAKING_ACTION_CONSEQUENCES": {
         "name": "Révéler les créatures furtives après d’autres actions",
         "hint": "Quand une créature cachée ou non détectée publie une action, un sort ou un test de compétence autre que Se cacher, Être furtif ou Faire un pas, un panneau de rupture de furtivité apparaît sur sa carte de chat pour que le MJ puisse la révéler aux créatures dont elle se cachait. Caché ou non détecté dû à l’obscurité ou au camouflage reste géré par l’AVS."
+      },
+      "PERIPHERAL_VISION_ENABLED": {
+        "name": "Vision périphérique",
+        "hint": "Floute et désature la scène vers les bords de l'écran autour de votre jeton contrôlé, pour une vue plus immersive. N'affecte que votre client."
+      },
+      "PERIPHERAL_VISION_STRENGTH": {
+        "name": "Intensité de la vision périphérique",
+        "hint": "Intensité du flou, de la désaturation et de l’assombrissement des bords de la vue (0.1 à 1.0)."
       }
     },
     "UI": {
@@ -1017,8 +1086,40 @@
       "QUEUE_POSITION": "(FR TODO) {current} of {total}"
     },
     "REGION_BEHAVIOR": {
+      "DAYLIGHT_OPENING": {
+        "DIRECTION": {
+          "label": "Orientation de l’ouverture (degrés)",
+          "hint": "Direction vers laquelle l’ouverture donne sur l’intérieur, en degrés (0 = nord, sens horaire). La lumière du jour va dans cette direction sauf si elle suit le soleil."
+        },
+        "FOLLOW_SUN": {
+          "label": "Suivre le soleil d’Animater",
+          "hint": "Avec Animater actif, la lumière du soleil entre selon la direction du soleil tant qu’il brille par cette ouverture (à moins de 90° de son orientation). Sinon, l’orientation de l’ouverture est utilisée."
+        },
+        "REACH": {
+          "label": "Portée de la lumière (pieds)",
+          "hint": "Distance à laquelle la lumière du jour s'étend depuis l'ouverture."
+        },
+        "SPREAD": {
+          "label": "Angle d'ouverture",
+          "hint": "Largeur du cône de lumière en degrés."
+        },
+        "BRIGHT_FRACTION": {
+          "label": "Part vive",
+          "hint": "Fraction de la portée en lumière vive ; le reste est en lumière faible."
+        },
+        "COLOR": {
+          "label": "Couleur de la lumière du jour"
+        },
+        "MAX_OUTDOOR_DARKNESS": {
+          "label": "Obscurité extérieure max.",
+          "hint": "L'ouverture ne laisse entrer la lumière que si le niveau d'obscurité de la scène est inférieur ou égal à cette valeur (jour)."
+        }
+      },
       "TYPE_LABEL": "(FR TODO) PF2e Visioner Visibility",
       "TYPES": {
+        "DAYLIGHT_OPENING": {
+          "label": "Lumière du jour par une ouverture"
+        },
         "CONCEALMENT": {
           "label": "(FR TODO) Visioner Concealment"
         },

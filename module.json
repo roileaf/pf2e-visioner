@@ -69,7 +69,8 @@
       "Pf2eVisionerVisibility": {"label": "PF2E_VISIONER.REGION_BEHAVIOR.TYPES.VISIBILITY.label"},
       "Pf2eVisionerConcealment": {"label": "PF2E_VISIONER.REGION_BEHAVIOR.TYPES.CONCEALMENT.label"},
       "Pf2eVisionerCover": {"label": "PF2E_VISIONER.REGION_BEHAVIOR.TYPES.COVER.label"},
-      "Pf2eVisionerSenseSuppression": {"label": "PF2E_VISIONER.REGION_BEHAVIOR.TYPES.SENSE_SUPPRESSION.label"}
+      "Pf2eVisionerSenseSuppression": {"label": "PF2E_VISIONER.REGION_BEHAVIOR.TYPES.SENSE_SUPPRESSION.label"},
+      "Pf2eVisionerDaylightOpening": {"label": "PF2E_VISIONER.REGION_BEHAVIOR.TYPES.DAYLIGHT_OPENING.label"}
     }
   },
   "socket": true,

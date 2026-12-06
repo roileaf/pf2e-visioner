@@ -51,6 +51,18 @@ const SETTINGS_GROUPS = {
         'enableCameraVisionAggregation',
       ],
     },
+    {
+      title: 'Immersive Vision',
+      keys: [
+        'visionProfilesEnabled',
+        'defaultVisionProfile',
+        'darkAdaptationEnabled',
+        'darkAdaptationSeconds',
+        'nightEyesGlimpse',
+        'nightEyesSilhouette',
+        'animaterWindowLight',
+      ],
+    },
     { title: 'Doors', keys: ['slowDoorStepDegrees', 'allDoorsPeekable'] },
     { title: 'Hidden Loot Actors', keys: ['includeLootActors', 'lootStealthDC'] },
     { title: 'Hidden Walls', keys: ['hiddenWallsEnabled', 'wallStealthDC'] },
@@ -115,6 +127,19 @@ const SETTINGS_GROUPS = {
   ],
   Advanced: [{ title: 'Advanced', keys: ['keybindingOpensTMInTargetMode'] }],
 };
+
+const IMMERSIVE_VISION_SETTING_KEYS = [
+  'peripheralVisionEnabled',
+  'peripheralVisionStrength',
+  'visionProfilesEnabled',
+  'defaultVisionProfile',
+  'darkAdaptationEnabled',
+  'darkAdaptationSeconds',
+  'nightEyesGlimpse',
+  'nightEyesSilhouette',
+  'animaterWindowLight',
+  'visionEdgeSoftness',
+];
 
 function allGroupedKeys() {
   return Object.values(SETTINGS_GROUPS)
@@ -584,6 +609,15 @@ export function registerSettings() {
             gmObserverView.refresh({
               perception: key !== 'showGmObserverViewIndicator' && key !== 'showGmObserverWallHighlights',
             });
+          } catch {}
+        };
+      } else if (IMMERSIVE_VISION_SETTING_KEYS.includes(key)) {
+        settingConfig.onChange = async () => {
+          try {
+            const { refreshImmersiveVision } = await import(
+              './services/ImmersiveVision/immersive-vision-hooks.js'
+            );
+            await refreshImmersiveVision();
           } catch {}
         };
       } else if (key === 'playerPeekBlockMode') {

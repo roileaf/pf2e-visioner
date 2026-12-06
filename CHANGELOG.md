@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Immersive vision effects.** A set of optional, purely visual effects that make darkness and sight feel more physical. None of them change visibility states, AVS results or PF2e rules. All are off by default.
+  - **Peripheral vision** (per player): the view blurs, grays and darkens toward the screen edges around your token, with a strength slider.
+  - **Creature vision profiles** (GM): Human, Elf, Dwarf, Canid, Felid or Owl, chosen per token in the token's Vision tab or automatically from PF2e traits. Profiles change color vision (dogs and cats see like dichromats), saturation, tint, focus width and how fast the eyes adapt.
+  - **Dark adaptation** (GM): walking from light into darkness starts a player's view dark and slowly adjusts; stepping into light briefly overexposes. Each creature's vision profile sets how fast its eyes adapt.
+  - **Vision edge softness** (per player): extra blur on line-of-sight edges so walls fade into darkness instead of cutting hard.
+  - **Night eyes** (GM): concealed creatures appear as a blurred, gray glimpse, and creatures with bright light behind them appear as silhouettes to viewers without darkvision.
+  - **Outdoor sky presets** (Scene Configuration → Environment): starlight, crescent, half or full moon set the darkness level and moon color. Moonlit presets count as dim light, starlight as darkness. Turned off on scenes where Animater's "Darkness follows the sun" drives the darkness.
+  - **Animater integration**: the screen effects also cover Animater's painted roofs. **Animater Window Light** (GM) turns Animater's sun shafts through windows and open doors into real light where they land in a dark space, and a full or gibbous moon casts dim moonbeams through windows and daylight openings. Animater draws the shafts and moonbeams; Visioner adds only the light that A.V.S. and vision use.
+  - **Daylight Through Opening region behavior**: a cone of daylight from a cave mouth or window into a dark interior, with direction, reach, spread, bright portion and color. It only shines during the day, is never saved as a scene light, and counts as real light for A.V.S. With Animater active, the light follows Animater's sun and clock while the sun shines in through the opening.
+
 ## [8.15.7] - 2026-11-27
 
 ### Fixed

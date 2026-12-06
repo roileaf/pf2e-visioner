@@ -66,6 +66,7 @@ import { gmObserverView } from '../services/GmObserverView/gm-observer-view.js';
 import { registerAvsWriterHandoffHooks } from '../services/avs-writer-handoff.js';
 import { registerPersistentSequencerEffectLayeringHooks } from '../services/sequencer-persistent-effect-layering.js';
 import { registerAttachedEffectVisibility } from '../services/sequencer-attached-effect-visibility.js';
+import { registerImmersiveVisionHooks } from '../services/ImmersiveVision/immersive-vision-hooks.js';
 
 function clearActorFeatureCacheForItem(item) {
   const actor = item?.actor ?? item?.parent ?? null;
@@ -77,6 +78,7 @@ export async function registerHooks() {
   gmObserverView.registerHooks();
   registerPersistentSequencerEffectLayeringHooks();
   registerAttachedEffectVisibility();
+  registerImmersiveVisionHooks();
   registerPf2eHudTakeCoverIntegration();
   registerPf2eHudHealthStatusIntegration();
 

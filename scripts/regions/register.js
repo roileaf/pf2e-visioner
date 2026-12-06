@@ -6,6 +6,7 @@ import { ConcealmentRegionBehavior } from './ConcealmentRegionBehavior.js';
 import { CoverRegionBehavior } from './CoverRegionBehavior.js';
 import { SenseSuppressionRegionBehavior } from './SenseSuppressionRegionBehavior.js';
 import { VisibilityRegionBehavior } from './VisibilityRegionBehavior.js';
+import { DaylightOpeningRegionBehavior } from './DaylightOpeningRegionBehavior.js';
 
 import { MODULE_ID } from '../constants.js';
 
@@ -13,6 +14,7 @@ const visibilityBehaviorKey = `${MODULE_ID}.Pf2eVisionerVisibility`;
 const concealmentBehaviorKey = `${MODULE_ID}.Pf2eVisionerConcealment`;
 const coverBehaviorKey = `${MODULE_ID}.Pf2eVisionerCover`;
 const senseSuppressionBehaviorKey = `${MODULE_ID}.Pf2eVisionerSenseSuppression`;
+const daylightOpeningBehaviorKey = `${MODULE_ID}.Pf2eVisionerDaylightOpening`;
 
 function registerBehavior() {
   if (typeof CONFIG !== 'undefined' && CONFIG.RegionBehavior) {
@@ -31,6 +33,10 @@ function registerBehavior() {
     CONFIG.RegionBehavior.dataModels[senseSuppressionBehaviorKey] = SenseSuppressionRegionBehavior;
     CONFIG.RegionBehavior.typeLabels[senseSuppressionBehaviorKey] = 'PF2E_VISIONER.REGION_BEHAVIOR.TYPES.SENSE_SUPPRESSION.label';
     CONFIG.RegionBehavior.typeIcons[senseSuppressionBehaviorKey] = 'fa-solid fa-ban';
+
+    CONFIG.RegionBehavior.dataModels[daylightOpeningBehaviorKey] = DaylightOpeningRegionBehavior;
+    CONFIG.RegionBehavior.typeLabels[daylightOpeningBehaviorKey] = 'PF2E_VISIONER.REGION_BEHAVIOR.TYPES.DAYLIGHT_OPENING.label';
+    CONFIG.RegionBehavior.typeIcons[daylightOpeningBehaviorKey] = 'fa-solid fa-sun';
   }
 }
 
