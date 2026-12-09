@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.16.2] - 2026-12-09
+
+### Added
+
+- **AVS writer watchdog.** With several GMs logged in, only one GM's client calculates and saves visibility. If that client stops processing (an error or a stuck session), visibility states silently went stale. Now the other GMs get a warning naming the writer GM when token moves go unprocessed for 15 seconds, so they know to check that GM's console or reload.
+
 ## [8.16.1] - 2026-12-06
 
 ### Added
