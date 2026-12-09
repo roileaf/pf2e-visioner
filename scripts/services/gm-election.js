@@ -18,6 +18,11 @@ export function isScenePrimaryGM(sceneId) {
   return designated.id === globalThis.game.user.id;
 }
 
+export function getCurrentSceneAvsWriter() {
+  const designated = designatedSceneGM(globalThis.canvas?.scene?.id);
+  return designated ?? globalThis.game?.users?.activeGM ?? null;
+}
+
 export function isCurrentSceneAvsWriter() {
   return isScenePrimaryGM(globalThis.canvas?.scene?.id);
 }

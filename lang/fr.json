@@ -128,6 +128,7 @@
       "NO_OBSERVER_SELECTED": "Svp, choisissez d'abor un jeton observateur",
       "MULTIPLE_OBSERVERS": "Plusieurs jetons observateurs sélectionnés. Svp, choissez en un seul",
       "NO_SOCKETLIB_INSTALLED": "PF2E Visioner a besoin de fonctionner avec le module socketlib pour être actif en vue de rafraichir automatiquement les écrans du client. Activez le svp.",
+      "AVS_WRITER_UNRESPONSIVE": "(FR TODO) PF2E Visioner: AVS writer {name} has not processed recent token moves, so visibility states may be stale. Ask {name} to check the browser console (F12) for PF2E Visioner errors or reload.",
       "PERCEPTIVE_CONFLICT": "PF2E Visioner : Perceptive est également actif. L’utilisation simultanée de ces modules n’est pas prise en charge et peut entraîner de forts ralentissements ou des conflits de visibilité et d’ouverture entrouverte des portes. Désactivez Perceptive.",
       "DISABLE_PERCEPTIVE": "Désactiver Perceptive",
       "DISABLE_PERCEPTIVE_FAILED": "PF2E Visioner : impossible de désactiver Perceptive. Consultez la console.",

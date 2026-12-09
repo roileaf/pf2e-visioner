@@ -64,6 +64,8 @@ import {
 } from '../services/hidden-hazard-indicators.js';
 import { gmObserverView } from '../services/GmObserverView/gm-observer-view.js';
 import { registerAvsWriterHandoffHooks } from '../services/avs-writer-handoff.js';
+import { registerAvsWriterWatchdogHooks } from '../services/avs-writer-watchdog.js';
+import { sendAvsWriterHeartbeat } from '../services/socket.js';
 import { registerPersistentSequencerEffectLayeringHooks } from '../services/sequencer-persistent-effect-layering.js';
 import { registerAttachedEffectVisibility } from '../services/sequencer-attached-effect-visibility.js';
 import { registerImmersiveVisionHooks } from '../services/ImmersiveVision/immersive-vision-hooks.js';
@@ -83,6 +85,7 @@ export async function registerHooks() {
   registerPf2eHudHealthStatusIntegration();
 
   registerAvsWriterHandoffHooks();
+  registerAvsWriterWatchdogHooks(sendAvsWriterHeartbeat);
 
   Hooks.on('ready', onReady);
   Hooks.on('canvasReady', onCanvasReady);

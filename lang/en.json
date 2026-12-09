@@ -237,6 +237,7 @@
       "NO_OBSERVER_SELECTED": "Please select an observer token first",
       "MULTIPLE_OBSERVERS": "Multiple observer tokens selected - please select only one",
       "NO_SOCKETLIB_INSTALLED": "PF2E Visioner needs socketlib module to be active in order to auto-refresh client screens. Please activate it.",
+      "AVS_WRITER_UNRESPONSIVE": "PF2E Visioner: AVS writer {name} has not processed recent token moves, so visibility states may be stale. Ask {name} to check the browser console (F12) for PF2E Visioner errors or reload.",
       "PERCEPTIVE_CONFLICT": "PF2E Visioner: Perceptive is also active. Running these modules together is unsupported and can cause severe lag or conflicting visibility and door-peeking behavior. Disable Perceptive.",
       "DISABLE_PERCEPTIVE": "Disable Perceptive",
       "DISABLE_PERCEPTIVE_FAILED": "PF2E Visioner: Failed to disable Perceptive. See console.",

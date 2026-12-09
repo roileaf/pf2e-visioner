@@ -1,6 +1,10 @@
 import '../../setup.js';
 
-import { isCurrentSceneAvsWriter, isScenePrimaryGM } from '../../../scripts/services/gm-election.js';
+import {
+  getCurrentSceneAvsWriter,
+  isCurrentSceneAvsWriter,
+  isScenePrimaryGM,
+} from '../../../scripts/services/gm-election.js';
 
 function designate(users) {
   return (condition) => {
@@ -109,5 +113,19 @@ describe('isScenePrimaryGM', () => {
     expect(isCurrentSceneAvsWriter()).toBe(true);
     global.canvas = { scene: { id: 'sceneB' } };
     expect(isCurrentSceneAvsWriter()).toBe(false);
+  });
+  test('getCurrentSceneAvsWriter returns the designated GM for the canvas scene', () => {
+    const roi = gm('bRoi', 'sceneA');
+    const assistant = gm('aAss', 'sceneA', { role: 3 });
+    setUsers(assistant, [roi, assistant]);
+    global.canvas = { scene: { id: 'sceneA' } };
+    expect(getCurrentSceneAvsWriter()).toBe(roi);
+  });
+
+  test('getCurrentSceneAvsWriter falls back to the active GM without a scene designation', () => {
+    const roi = gm('bRoi', 'sceneB');
+    setUsers(roi, [roi]);
+    global.canvas = { scene: { id: 'sceneA' } };
+    expect(getCurrentSceneAvsWriter()).toBe(roi);
   });
 });

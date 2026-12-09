@@ -7,6 +7,7 @@ import { peekRegistry } from './Peek/PeekRegistry.js';
 import { peekGmOverlay } from './Peek/peek-gm-overlay.js';
 import { inferPeekKind, isPeekKindBlocked } from './Peek/peek-block-mode.js';
 import { slowDoorStepHandler } from './Peek/slow-door.js';
+import { AVS_WRITER_HEARTBEAT_CHANNEL, handleAvsWriterHeartbeat } from './avs-writer-watchdog.js';
 
 // Avoid name collision with Foundry/socket.io global `socket`
 // No module-scoped socket reference required; use the service wrapper
@@ -33,6 +34,7 @@ class SocketService {
     this._socket.register(PEEK_APPROVAL_RESPONSE_CHANNEL, doorPeekApprovalResponseHandler);
     this._socket.register(PEEK_REVEAL_REFRESH_CHANNEL, peekRevealRefreshHandler);
     this._socket.register('SlowDoorStep', slowDoorStepHandler);
+    this._socket.register(AVS_WRITER_HEARTBEAT_CHANNEL, handleAvsWriterHeartbeat);
     this._socket.register(
       STEALTH_INITIATIVE_COVER_REQUEST_CHANNEL,
       stealthInitiativeCoverRequestHandler,
@@ -77,6 +79,10 @@ const STEALTH_INITIATIVE_COVER_RESPONSE_CHANNEL = 'StealthInitiativeCoverRespons
 
 export function registerSocket() {
   _socketService.register();
+}
+
+export function sendAvsWriterHeartbeat(payload) {
+  return _socketService.socket?.executeForOtherGMs?.(AVS_WRITER_HEARTBEAT_CHANNEL, payload);
 }
 
 export function requestSlowDoorStep(payload) {
