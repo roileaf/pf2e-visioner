@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.17.0] - 2026-12-10
+
+### Added
+
+- **PF2e Docker support.** Take Cover from Docker opens Visioner's Take Cover preview (for players, on the GM's screen), and **Hide Health Estimates on Hidden Tokens** also covers Docker's hover card and initiative ribbon. Other HUD modules can use the same API calls: `takeCover(token)` and `hidesHealthEstimate(token)`.
+
 ## [8.16.2] - 2026-12-09
 
 ### Added

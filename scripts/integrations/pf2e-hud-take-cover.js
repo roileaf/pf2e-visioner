@@ -90,8 +90,7 @@ export async function openVisionerTakeCoverPreview(actorToken, options = {}) {
 
   if (!game.user?.isGM) {
     const { requestGMOpenTakeCover } = await import('../services/socket.js');
-    requestGMOpenTakeCover(actorToken?.id, options.messageId ?? null);
-    return;
+    return requestGMOpenTakeCover(actorToken?.id, options.messageId ?? null);
   }
 
   if (tokenHasActiveTakeCoverState(actorToken)) {
@@ -119,6 +118,23 @@ export async function openVisionerTakeCoverPreview(actorToken, options = {}) {
     return;
   }
   new TakeCoverPreviewDialog(actorToken, outcomes, changes, actionData).render(true);
+}
+
+/**
+ * Take Cover for a HUD that calls the API itself (a button, a key, a search result), so it can also
+ * charge the action. 'unavailable' tells the caller to use the system's own Take Cover instead.
+ * @returns {Promise<'handled'|'active'|'unavailable'>}
+ */
+export async function takeCoverWithVisioner(token) {
+  const actorToken = normalizeCanvasToken(token);
+  if (!actorToken || !isVisionerAutomationEnabled()) return 'unavailable';
+  if (!game.user?.isGM && !game.users?.activeGM) return 'unavailable';
+  if (tokenHasActiveTakeCoverState(actorToken)) {
+    notifyTakeCoverAlreadyActive(actorToken);
+    return 'active';
+  }
+  const opened = await openVisionerTakeCoverPreview(actorToken, { source: 'api' });
+  return opened === false ? 'unavailable' : 'handled';
 }
 
 export async function handlePf2eHudTakeCoverClick(event, options = {}) {

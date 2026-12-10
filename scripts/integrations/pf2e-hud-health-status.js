@@ -6,24 +6,28 @@ import { isSceneTokenVisionDisabled } from '../services/scene-token-vision.js';
 const BLOCKED_STATES = new Set(['hidden', 'undetected', 'unnoticed']);
 const suppressedPanels = new WeakMap();
 
+/** Whether this user's current view may not show the token's health estimate. */
+export function hidesHealthEstimate(token) {
+  if (!token) return false;
+  const setting = game.settings.get(MODULE_ID, 'hideHiddenTokenHealthEstimates');
+  // Preserve the earlier checkbox value, including Foundry's String coercion.
+  const mode = setting === true || setting === 'true' ? 'players' : setting;
+  if (mode !== 'all' && !(mode === 'players' && !game.user?.isGM)) return false;
+  // Core can render a silhouette without selected observers (using owned vision sources).
+  const filteredPresentation =
+    !token.controlled &&
+    !!token.detectionFilter &&
+    !isSceneTokenVisionDisabled() &&
+    !shouldBypassAvsForGmVision();
+  return filteredPresentation || BLOCKED_STATES.has(observerViewStateForCurrentView(token));
+}
+
 /** Apply the configured health-estimate audience to presence silhouettes. */
 export function syncPf2eHudHealthStatus(app, html = app?.element) {
   if (app?.id !== 'pf2e-hud-tooltip' || !game.modules?.get?.('pf2e-hud')?.active) return;
   const root = html?.querySelectorAll ? html : html?.[0];
   if (!root) return;
-  const token = app.token;
-  const setting = game.settings.get(MODULE_ID, 'hideHiddenTokenHealthEstimates');
-  // Preserve the earlier checkbox value, including Foundry's String coercion.
-  const mode = setting === true || setting === 'true' ? 'players' : setting;
-  const applies = mode === 'all' || (mode === 'players' && !game.user?.isGM);
-  // Core can render a silhouette without selected observers (using owned vision sources).
-  const filteredPresentation =
-    !token?.controlled &&
-    !!token?.detectionFilter &&
-    !isSceneTokenVisionDisabled() &&
-    !shouldBypassAvsForGmVision();
-  const suppress =
-    applies && (filteredPresentation || BLOCKED_STATES.has(observerViewStateForCurrentView(token)));
+  const suppress = hidesHealthEstimate(app.token);
   for (const panel of root.querySelectorAll('[data-panel="health-status"]')) {
     if (suppress) {
       if (!suppressedPanels.has(panel)) {

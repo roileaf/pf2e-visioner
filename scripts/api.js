@@ -53,6 +53,8 @@ import {
   profileToLegacyVisibility,
 } from './visibility/perception-profile.js';
 import { isMinuteTimerActive } from './services/minute-timer.js';
+import { hidesHealthEstimate } from './integrations/pf2e-hud-health-status.js';
+import { takeCoverWithVisioner } from './integrations/pf2e-hud-take-cover.js';
 
 function getForcedDeletion() {
   const ForcedDeletion = foundry?.data?.operators?.ForcedDeletion;
@@ -2993,6 +2995,26 @@ export class Pf2eVisionerApi {
     if (timedOverride.type === 'realtime' && isMinuteTimerActive(timedOverride)) return true;
     if (timedOverride.type === 'rounds' && timedOverride.roundsRemaining > 0) return true;
     return false;
+  }
+
+  /**
+   * Take Cover through Visioner, for HUD modules: opens the preview (for a player, on the GM's client).
+   * @param {Token} token - The token taking cover
+   * @returns {Promise<'handled'|'active'|'unavailable'>} 'active': it already has Take Cover (the user was
+   *   told). 'unavailable': automation is off or no GM is connected; use the system's action instead.
+   */
+  static async takeCover(token) {
+    return takeCoverWithVisioner(token);
+  }
+
+  /**
+   * Whether the "Hide Health Estimates on Hidden Tokens" setting hides this token's health from this user.
+   * Can change with the 'pf2e-visioner.visibilityMapUpdated' hook, token selection and the setting.
+   * @param {Token} token
+   * @returns {boolean}
+   */
+  static hidesHealthEstimate(token) {
+    return hidesHealthEstimate(token);
   }
 
   /**
