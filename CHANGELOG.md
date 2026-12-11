@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.17.1] - 2026-12-11
+
+### Fixed
+
+- **Creatures stuck undetected after overrides were removed.** With several GMs on a scene, accepting override changes on a GM client that wasn't the one calculating visibility removed the overrides but left the old visibility in place. Clearing every override on a creature that others were failing to notice, as happens when it is knocked out, could do the same. Visibility now updates in both cases.
+
 ## [8.17.0] - 2026-12-10
 
 ### Added
