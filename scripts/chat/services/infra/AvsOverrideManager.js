@@ -13,6 +13,7 @@ import {
   setPerceptionProfileBetween,
   setVisibilityBetween as setVisibility,
 } from '../../../utils.js';
+import { isCurrentSceneAvsWriter } from '../../../services/gm-election.js';
 import {
   legacyVisibilityToProfile,
   normalizePerceptionProfile,
@@ -494,6 +495,8 @@ export class AvsOverrideManager {
             // Recalc both sides to be thorough
             await eventDrivenVisibilitySystem.recalculateForTokens([observerId, targetId]);
           } catch {}
+        } else if (wasVisibilityOverride) {
+          await this.#syncReleasedPairsWithoutWriter([{ observerId, targetId }]);
         }
         if (wasVisibilityOverride) {
           this.#notifyVisibilityControlReleased(observerId, targetId);
@@ -566,6 +569,13 @@ export class AvsOverrideManager {
       return true;
     } catch {
       return false;
+    }
+  }
+
+  static async #syncReleasedPairsWithoutWriter(pairs) {
+    if (isCurrentSceneAvsWriter()) return;
+    for (const { observerId, targetId } of pairs) {
+      await this.#syncPairVisibilityToAvs(observerId, targetId);
     }
   }
 
@@ -719,6 +729,7 @@ export class AvsOverrideManager {
 
     const allTokens = canvas.tokens.placeables;
     const tokensToRecalculate = new Set([tokenId]);
+    const releasedPairs = [];
 
     for (const token of allTokens) {
       try {
@@ -737,6 +748,10 @@ export class AvsOverrideManager {
                 }
                 await token.document.unsetFlag(MODULE_ID, flagKey);
                 tokensToRecalculate.add(token.id);
+                releasedPairs.push({
+                  observerId: overrideData.observerId,
+                  targetId: overrideData.targetId,
+                });
               } catch (e) {
                 console.warn(
                   `PF2E Visioner | Failed to remove override flag ${flagKey} from token ${token.name}:`,
@@ -754,8 +769,9 @@ export class AvsOverrideManager {
       }
     }
 
-    if (tokensToRecalculate.size > 1) {
+    if (releasedPairs.length > 0) {
       await this.clearGlobalCaches();
+      await this.#syncReleasedPairsWithoutWriter(releasedPairs);
       try {
         const { eventDrivenVisibilitySystem } = await import(
           '../../../visibility/auto-visibility/EventDrivenVisibilitySystem.js'
