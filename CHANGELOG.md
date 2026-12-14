@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.18.1] - 2026-12-14
+
+### Fixed
+
+- **Simplify Lights skipped every light that carried module data.** Lights with data from other modules (for example Animater's moths and smoke) or Visioner's own empty darkness settings were never merged, so scenes like these showed "0 removed". Such lights now merge with nearby lights that carry the same data, and the merged light keeps it. Visioner's heightened darkness lights are still never changed.
+
 ## [8.18.0] - 2026-12-14
 
 ### Added
