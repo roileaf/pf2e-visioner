@@ -380,7 +380,20 @@ export class AutoCoverSystem {
     }
   }
 
-  async revalidateLesserCover() {
+  revalidateLesserCover() {
+    if (this._lesserCoverQueued) return this._lesserCoverQueued;
+    this._lesserCoverQueued = Promise.resolve(this._lesserCoverRunning)
+      .catch(() => {})
+      .then(() => new Promise((resolve) => setTimeout(resolve, 0)))
+      .then(() => {
+        this._lesserCoverQueued = null;
+        this._lesserCoverRunning = this._revalidateLesserCoverNow();
+        return this._lesserCoverRunning;
+      });
+    return this._lesserCoverQueued;
+  }
+
+  async _revalidateLesserCoverNow() {
     const tokens = canvas?.tokens;
     if (!tokens?.get) return;
     // Third-party creatures can supply cover without belonging to the stored pair.

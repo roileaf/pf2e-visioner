@@ -178,11 +178,17 @@ export function syncHiddenHazardIndicator(
   {
     canvasLayer = globalThis.canvas,
     pixi = globalThis.PIXI,
-    observers = getHiddenHazardObservers(canvasLayer?.tokens?.placeables),
+    observers,
     ...decisionOptions
   } = {},
 ) {
-  if (!shouldShowHiddenHazardIndicator(token, { observers, ...decisionOptions })) {
+  const user = 'user' in decisionOptions ? decisionOptions.user : globalThis.game?.user;
+  if (!user?.isGM || !isHiddenIndicatorTarget(token)) {
+    removeHiddenHazardIndicator(token);
+    return false;
+  }
+  const resolvedObservers = observers ?? getHiddenHazardObservers(canvasLayer?.tokens?.placeables);
+  if (!shouldShowHiddenHazardIndicator(token, { observers: resolvedObservers, ...decisionOptions })) {
     removeHiddenHazardIndicator(token);
     return false;
   }

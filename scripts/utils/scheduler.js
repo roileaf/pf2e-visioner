@@ -321,20 +321,32 @@ class CentralizedRAF {
 
     const callbacks = Array.from(this.pendingCallbacks);
     this.pendingCallbacks.clear();
+    const deferred = [];
 
     for (const callback of callbacks) {
+      if (this.isPanning && callback._skipDuringPan) {
+        deferred.push(callback);
+        continue;
+      }
       try {
-        if (!this.isPanning || !callback._skipDuringPan) {
-          callback();
-        }
+        callback();
       } catch (error) {
         console.error('CentralizedRAF callback error:', error);
       }
     }
 
-    if (this.pendingCallbacks.size > 0) {
+    deferred.forEach((callback) => this.pendingCallbacks.add(callback));
+    if (this.hasRunnableCallbacks()) {
       this.scheduleFrame();
     }
+  }
+
+  hasRunnableCallbacks() {
+    if (!this.isPanning) return this.pendingCallbacks.size > 0;
+    for (const callback of this.pendingCallbacks) {
+      if (!callback._skipDuringPan) return true;
+    }
+    return false;
   }
 
   clear() {

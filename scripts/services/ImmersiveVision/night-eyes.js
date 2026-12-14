@@ -78,6 +78,14 @@ const FILTER_FACTORIES = Object.freeze({
   [NIGHT_EYES_LOOKS.SILHOUETTE]: createSilhouetteFilters,
 });
 
+function destroyFilters(filters) {
+  for (const filter of filters ?? []) {
+    try {
+      filter?.destroy?.();
+    } catch {}
+  }
+}
+
 function removeLookFilters(token) {
   const mesh = token?.mesh;
   const applied = token?._pvNightEyesFilters;
@@ -85,6 +93,7 @@ function removeLookFilters(token) {
     const remaining = mesh.filters.filter((filter) => !applied.includes(filter));
     mesh.filters = remaining.length ? remaining : null;
   }
+  destroyFilters(applied);
   if (token) {
     token._pvNightEyesFilters = null;
     token._pvNightEyesLook = NIGHT_EYES_LOOKS.NONE;

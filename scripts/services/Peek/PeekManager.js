@@ -260,6 +260,7 @@ export class PeekManager {
     this._pendingSweptGeo.delete(tokenId);
     this._lastRenderAt.delete(tokenId);
     this._lastSeenTokenIds.delete(tokenId);
+    this._syncHeartbeat();
     if (token) this._renderer.clear(token);
     this._socket.sendEnd(tokenId);
     this._recompute(tokenId);
@@ -284,6 +285,7 @@ export class PeekManager {
     const id = token.document.id;
     if (this._registry.has(id)) this.endPeek(id, 'restart');
     this._active.set(id, { token, kind: meta.kind, doorDoc: meta.doorDoc });
+    this._syncHeartbeat();
     this._registry.set(id, data, this._now());
     this._lastRenderAt.set(id, this._now());
     this._renderer.apply(token, this._registry.get(id));
@@ -354,10 +356,18 @@ export class PeekManager {
     Hooks.on('refreshToken', () => this.scheduleSeenTokenRefresh());
     Hooks.on('canvasTearDown', () => this.endAll('teardown'));
     registerDoorPeekInteraction(this);
-    if (typeof setInterval !== 'undefined') {
-      this._heartbeatTimer = setInterval(() => this.heartbeat(), 2000);
-    }
+    this._syncHeartbeat();
     this._attachPointerMove();
+  }
+
+  _syncHeartbeat() {
+    if (!this._initialized || typeof setInterval === 'undefined') return;
+    if (this._active.size && !this._heartbeatTimer) {
+      this._heartbeatTimer = setInterval(() => this.heartbeat(), 2000);
+    } else if (!this._active.size && this._heartbeatTimer) {
+      clearInterval(this._heartbeatTimer);
+      this._heartbeatTimer = null;
+    }
   }
 
   scheduleSeenTokenRefresh() {

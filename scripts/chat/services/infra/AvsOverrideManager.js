@@ -11,6 +11,7 @@
 import { MODULE_ID } from '../../../constants.js';
 import {
   setPerceptionProfileBetween,
+  setPerceptionProfilesBetween,
   setVisibilityBetween as setVisibility,
 } from '../../../utils.js';
 import { isCurrentSceneAvsWriter } from '../../../services/gm-election.js';
@@ -42,6 +43,38 @@ function buildOverrideProfile(data = {}) {
 
 function getTokenId(tokenLike) {
   return tokenLike?.document?.id || tokenLike?.id || null;
+}
+
+function isHazardOrLootToken(token) {
+  try {
+    const actorType = token?.actor?.type?.toLowerCase();
+    return actorType === 'hazard' || actorType === 'loot';
+  } catch {
+    return false;
+  }
+}
+
+function groupByObserver(entries) {
+  const groups = new Map();
+  for (const entry of entries) {
+    const key = getTokenId(entry.payload.observer);
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(entry);
+  }
+  return [...groups.values()];
+}
+
+function overrideDisplayState(normalizedProfile, options = {}) {
+  return overrideToDisplayVisibility(
+    { ...normalizedProfile, source: options.source },
+    { preserveEncounterUnnoticed: !!options.preserveEncounterUnnoticed },
+  );
+}
+
+function announceVisibilityChanged(observer, target, displayState) {
+  try {
+    Hooks.call('pf2e-visioner.visibilityChanged', observer.document.id, target.document.id, displayState);
+  } catch {}
 }
 
 function resolveTokenPlaceable(tokenLike) {
@@ -212,6 +245,7 @@ export class AvsOverrideManager {
         src === 'converted-system-condition';
 
       let appliedCount = 0;
+      const payloads = [];
       for (const [, changeData] of changesByTarget) {
         const target = changeData.target;
         const state = changeData.state;
@@ -240,18 +274,19 @@ export class AvsOverrideManager {
 
         if (isOneWayBySource) {
           // One-way only (observer -> target)
-          await this.onAVSOverride(payload);
+          payloads.push(payload);
         } else {
           // Symmetric
-          await this.onAVSOverride(payload);
+          payloads.push(payload);
           // Skip reverse if the swapped observer (original target) is Foundry-hidden or is hazard/loot
           try {
             if (target?.document?.hidden === true || isHazardOrLoot(target)) continue;
           } catch {}
-          await this.onAVSOverride({ ...payload, observer: target, target: observer });
+          payloads.push({ ...payload, observer: target, target: observer });
         }
         appliedCount++;
       }
+      await this.#applyPayloads(payloads);
 
       if (appliedCount > 0 && !options.skipIndicatorRefresh) {
         await this.#refreshSystems({ scope: 'pair', reason: 'set-pair-overrides' });
@@ -263,86 +298,14 @@ export class AvsOverrideManager {
 
   static async onAVSOverride(overrideData) {
     if (!game.user?.isGM) return false;
+    if (!this.#isOverridable(overrideData)) return;
+    const { observer, target, state, source, coverOnly } = overrideData;
 
-    const {
-      observer,
-      target,
-      state,
-      source,
-      timedOverride,
-      detectionState,
-      awarenessState,
-      coverState,
-      detectionSense,
-      coverOnly,
-    } = overrideData || {};
-    let { hasCover, hasConcealment, expectedCover } = overrideData || {};
-    if (!observer?.document?.id || !target?.document?.id || !state) {
-      console.warn('PF2E Visioner | Invalid AVS override data:', overrideData);
-      return;
-    }
-
-    // Filter out 'avs' visibility state from override processing
-    if (state === 'avs' && coverOnly !== true) {
-      return;
-    }
-
-    // Skip creating overrides for hazard and loot tokens - they don't participate in visibility systems
-    const isHazardOrLoot = (token) => {
-      try {
-        const actorType = token?.actor?.type?.toLowerCase();
-        return actorType === 'hazard' || actorType === 'loot';
-      } catch {
-        return false;
-      }
-    };
-
-    if (isHazardOrLoot(observer) || isHazardOrLoot(target)) {
-      return; // Skip override creation entirely for hazard/loot tokens
-    }
     let profile = null;
     try {
-      // If expectedCover isn't provided, compute it once at apply-time ONLY for non-manual sources
-      if (!expectedCover && (source || '').toLowerCase() !== 'manual_action') {
-        try {
-          const { CoverDetector } = await import('../../../cover/auto-cover/CoverDetector.js');
-          const coverDetector = new CoverDetector();
-          const coverResult = coverDetector.detectBetweenTokens(observer, target);
-          // Only persist meaningful levels; ignore 'none' to avoid noise
-          if (coverResult === 'standard' || coverResult === 'greater' || coverResult === 'lesser') {
-            expectedCover = coverResult;
-          }
-        } catch {
-          // ignore cover computation errors; leave expectedCover undefined
-        }
-      }
-      // If hasCover not explicitly provided, infer from expectedCover only when we have a concrete level
-      if (typeof hasCover !== 'boolean' && expectedCover) {
-        hasCover = expectedCover !== 'none';
-      }
-      profile = buildOverrideProfile({
-        state,
-        detectionState,
-        awarenessState,
-        coverState,
-        detectionSense,
-        hasConcealment,
-        expectedCover,
-      });
-      await this.storeOverrideFlag(observer, target, {
-        state,
-        source: source || 'unknown',
-        hasCover: !!hasCover,
-        hasConcealment: profile.hasConcealment,
-        expectedCover,
-        detectionState: profile.detectionState,
-        awarenessState: profile.awarenessState,
-        coverState: profile.coverState,
-        detectionSense: profile.detectionSense,
-        timedOverride: timedOverride || null,
-        coverOnly: coverOnly === true,
-        coverOverrideSource: overrideData.coverOverrideSource || (coverOnly ? source : undefined),
-      });
+      const built = await this.#buildOverride(overrideData, this.#lazyCoverDetector());
+      profile = built.profile;
+      await this.storeOverrideFlag(observer, target, built.flagData);
     } catch (e) {
       console.error('PF2E Visioner | Failed to store override flag:', e);
       return false;
@@ -359,6 +322,124 @@ export class AvsOverrideManager {
       }
     } catch (e) {
       console.error('PF2E Visioner | Error applying AVS override from flag:', e);
+    }
+  }
+
+  static #isOverridable(overrideData) {
+    const { observer, target, state, coverOnly } = overrideData || {};
+    if (!observer?.document?.id || !target?.document?.id || !state) {
+      console.warn('PF2E Visioner | Invalid AVS override data:', overrideData);
+      return false;
+    }
+    if (state === 'avs' && coverOnly !== true) return false;
+    return !isHazardOrLootToken(observer) && !isHazardOrLootToken(target);
+  }
+
+  static #lazyCoverDetector() {
+    let detector = null;
+    return async () => {
+      if (!detector) {
+        const { CoverDetector } = await import('../../../cover/auto-cover/CoverDetector.js');
+        detector = new CoverDetector();
+      }
+      return detector;
+    };
+  }
+
+  static async #resolveExpectedCover(observer, target, source, getCoverDetector) {
+    if ((source || '').toLowerCase() === 'manual_action') return undefined;
+    try {
+      const coverResult = (await getCoverDetector()).detectBetweenTokens(observer, target);
+      return ['standard', 'greater', 'lesser'].includes(coverResult) ? coverResult : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  static async #buildOverride(overrideData, getCoverDetector) {
+    const { observer, target, state, source, timedOverride, coverOnly } = overrideData;
+    let { hasCover, expectedCover } = overrideData;
+    if (!expectedCover) {
+      expectedCover = await this.#resolveExpectedCover(observer, target, source, getCoverDetector);
+    }
+    if (typeof hasCover !== 'boolean' && expectedCover) {
+      hasCover = expectedCover !== 'none';
+    }
+    const profile = buildOverrideProfile({ ...overrideData, expectedCover });
+    const flagData = {
+      state,
+      source: source || 'unknown',
+      hasCover: !!hasCover,
+      hasConcealment: profile.hasConcealment,
+      expectedCover,
+      detectionState: profile.detectionState,
+      awarenessState: profile.awarenessState,
+      coverState: profile.coverState,
+      detectionSense: profile.detectionSense,
+      timedOverride: timedOverride || null,
+      coverOnly: coverOnly === true,
+      coverOverrideSource: overrideData.coverOverrideSource || (coverOnly ? source : undefined),
+    };
+    return { profile, flagData };
+  }
+
+  static async #applyPayloads(payloads) {
+    if (payloads.length <= 1) {
+      for (const payload of payloads) await this.onAVSOverride(payload);
+      return;
+    }
+    await this.#applyPayloadsBatch(payloads);
+  }
+
+  static async #applyPayloadsBatch(payloads) {
+    const stored = await this.#storeOverrideFlags(payloads.filter((payload) => this.#isOverridable(payload)));
+    if (!stored.length) return;
+    await this.clearGlobalCaches();
+    const visible = stored.filter(({ payload }) => payload.coverOnly !== true && payload.state !== 'avs');
+    for (const group of groupByObserver(visible)) {
+      try {
+        await this.#applyProfilesForObserver(group);
+      } catch (e) {
+        console.error('PF2E Visioner | Error applying AVS override from flag:', e);
+      }
+    }
+  }
+
+  static async #storeOverrideFlags(payloads) {
+    const getCoverDetector = this.#lazyCoverDetector();
+    const built = [];
+    for (const payload of payloads) {
+      try {
+        built.push({ payload, ...(await this.#buildOverride(payload, getCoverDetector)) });
+      } catch (e) {
+        console.error('PF2E Visioner | Failed to store override flag:', e);
+      }
+    }
+    const results = await Promise.allSettled(
+      built.map(({ payload, flagData }) => this.storeOverrideFlag(payload.observer, payload.target, flagData)),
+    );
+    return built.filter((_entry, index) => {
+      if (results[index].status === 'fulfilled') return true;
+      console.error('PF2E Visioner | Failed to store override flag:', results[index].reason);
+      return false;
+    });
+  }
+
+  static async #applyProfilesForObserver(group) {
+    const { observer, source } = group[0].payload;
+    const preserveEncounterUnnoticed = source === 'encounter_stealth_initiative';
+    const entries = group.map(({ payload, profile }) => ({
+      target: payload.target,
+      profile: normalizePerceptionProfile(profile),
+    }));
+    await setPerceptionProfilesBetween(observer, entries, {
+      isAutomatic: true,
+      source: 'avs_override',
+      preserveEncounterUnnoticed,
+    });
+    for (const entry of entries) {
+      const displayState = overrideDisplayState(entry.profile, { source, preserveEncounterUnnoticed });
+      announceVisibilityChanged(observer, entry.target, displayState);
     }
   }
 
@@ -426,26 +507,14 @@ export class AvsOverrideManager {
 
   static async applyOverrideProfileFromFlag(observer, target, profile, options = {}) {
     const normalized = normalizePerceptionProfile(profile);
-    const displayState = overrideToDisplayVisibility({
-      ...normalized,
-      source: options.source,
-    }, {
-      preserveEncounterUnnoticed: !!options.preserveEncounterUnnoticed,
-    });
+    const displayState = overrideDisplayState(normalized, options);
 
     await setPerceptionProfileBetween(observer, target, normalized, {
       isAutomatic: true,
       source: 'avs_override',
       preserveEncounterUnnoticed: !!options.preserveEncounterUnnoticed,
     });
-    try {
-      Hooks.call(
-        'pf2e-visioner.visibilityChanged',
-        observer.document.id,
-        target.document.id,
-        displayState,
-      );
-    } catch {}
+    announceVisibilityChanged(observer, target, displayState);
   }
 
   // Remove a specific override (persistent flag-based)

@@ -34,13 +34,14 @@ export function tokenArtHidden(token) {
 
 export function syncAttachedEffectVisibility({ effects, tokens } = {}) {
   const list = effects ?? globalThis.Sequencer?.EffectManager?.effects ?? [];
+  if (!list.length && !list.size && !hiddenByUs.size) return;
   const placeables = tokens ?? globalThis.canvas?.tokens;
-  const seen = new Set();
+  const seen = hiddenByUs.size ? new Set() : null;
   for (const effect of list) {
     if (!effect || effect.destroyed) continue;
     const token = attachedToken(effect, placeables);
     if (!token) continue;
-    seen.add(effect);
+    seen?.add(effect);
     if (tokenArtHidden(token)) {
       if (effect.renderable !== false) effect.renderable = false;
       hiddenByUs.add(effect);
@@ -50,7 +51,7 @@ export function syncAttachedEffectVisibility({ effects, tokens } = {}) {
       else effect.renderable = true;
     }
   }
-  for (const effect of hiddenByUs) if (!seen.has(effect)) hiddenByUs.delete(effect);
+  if (seen) for (const effect of hiddenByUs) if (!seen.has(effect)) hiddenByUs.delete(effect);
 }
 
 export function registerAttachedEffectVisibility() {

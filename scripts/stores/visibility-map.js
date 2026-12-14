@@ -805,6 +805,49 @@ export async function setPerceptionProfileBetween(
 
   const profileMap = { ...getPerceptionProfileMap(observer) };
   const rawProfileMap = getRawPerceptionProfileMap(observer);
+  const plan = planPerceptionProfileWrite(observer, target, profile, options, profileMap, rawProfileMap);
+
+  if (plan.changed) {
+    await setPerceptionProfileMap(observer, profileMap, {
+      preserveEncounterUnnoticed: !!options.preserveEncounterUnnoticed,
+    });
+    finishPerceptionProfileWrite(observer, plan, options);
+  }
+
+  await applyVisibilitySideEffects(observer, target, plan.legacyState, {
+    ...options,
+    perceptionProfile: plan.nextProfile,
+  });
+}
+
+export async function setPerceptionProfilesBetween(observer, entries = [], options = {}) {
+  if (!getTokenId(observer)) return;
+  const profileMap = { ...getPerceptionProfileMap(observer) };
+  const rawProfileMap = getRawPerceptionProfileMap(observer);
+  const plans = entries
+    .filter((entry) => getTokenId(entry?.target))
+    .map((entry) =>
+      planPerceptionProfileWrite(observer, entry.target, entry.profile, options, profileMap, rawProfileMap),
+    );
+  const changedPlans = plans.filter((plan) => plan.changed);
+
+  if (changedPlans.length) {
+    await setPerceptionProfileMap(observer, profileMap, {
+      preserveEncounterUnnoticed: !!options.preserveEncounterUnnoticed,
+    });
+    changedPlans.forEach((plan) => finishPerceptionProfileWrite(observer, plan, options));
+  }
+
+  for (const plan of plans) {
+    await applyVisibilitySideEffects(observer, plan.target, plan.legacyState, {
+      ...options,
+      perceptionProfile: plan.nextProfile,
+    });
+  }
+}
+
+function planPerceptionProfileWrite(observer, target, profile, options, profileMap, rawProfileMap) {
+  const targetId = getTokenId(target);
   const currentProfile = rawProfileMap[targetId] || { ...DEFAULT_PERCEPTION_PROFILE };
   const nextProfile = normalizePerceptionProfile(profile);
   const legacyState =
@@ -818,47 +861,39 @@ export async function setPerceptionProfileBetween(
     nextProfile,
   );
   const missingStoredProfile = !rawProfileMap[targetId] && !isDefaultProfile(nextProfile);
+  const changed = profileChanged || missingStoredProfile;
 
-  if (profileChanged || missingStoredProfile) {
+  if (changed) {
     if (isDefaultProfile(nextProfile)) {
       delete profileMap[targetId];
     } else {
       profileMap[targetId] = nextProfile;
     }
-
-    logVisibilityPairChange(
-      observer,
-      target,
-      currentLegacyState ?? 'observed',
-      legacyState,
-      options,
-    );
-    await setPerceptionProfileMap(observer, profileMap, {
-      preserveEncounterUnnoticed: !!options.preserveEncounterUnnoticed,
-    });
-    if (
-      (legacyState === 'observed' || legacyState === 'concealed') &&
-      shouldClearObservedDetectionFilterForChange({
-        observerId,
-        targetId,
-        targetName: target?.name ?? getTokenDocument(target)?.name ?? targetId,
-        to: legacyState,
-      })
-    ) {
-      clearDetectionFilterVisuals(target);
-    }
-    if (legacyState === 'hidden') {
-      refreshHiddenDetectionFilterVisualsForChanges([
-        { to: legacyState, observerId, targetId, targetName: target?.name },
-      ]);
-    }
-    notifyVisibilityMapUpdated(observer, target, legacyState, options);
+    logVisibilityPairChange(observer, target, currentLegacyState ?? 'observed', legacyState, options);
   }
+  return { target, targetId, nextProfile, legacyState, changed };
+}
 
-  await applyVisibilitySideEffects(observer, target, legacyState, {
-    ...options,
-    perceptionProfile: nextProfile,
-  });
+function finishPerceptionProfileWrite(observer, plan, options) {
+  const { target, targetId, legacyState } = plan;
+  const observerId = getTokenId(observer);
+  if (
+    (legacyState === 'observed' || legacyState === 'concealed') &&
+    shouldClearObservedDetectionFilterForChange({
+      observerId,
+      targetId,
+      targetName: target?.name ?? getTokenDocument(target)?.name ?? targetId,
+      to: legacyState,
+    })
+  ) {
+    clearDetectionFilterVisuals(target);
+  }
+  if (legacyState === 'hidden') {
+    refreshHiddenDetectionFilterVisualsForChanges([
+      { to: legacyState, observerId, targetId, targetName: target?.name },
+    ]);
+  }
+  notifyVisibilityMapUpdated(observer, target, legacyState, options);
 }
 
 /**

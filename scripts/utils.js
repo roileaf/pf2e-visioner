@@ -15,6 +15,7 @@ export {
   getVisibilityMap,
   setPerceptionProfileBetween,
   setPerceptionProfileMap,
+  setPerceptionProfilesBetween,
   setVisibilityBetween,
   setVisibilityMap,
 } from './stores/visibility-map.js';

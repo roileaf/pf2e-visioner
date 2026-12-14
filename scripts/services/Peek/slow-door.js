@@ -174,13 +174,16 @@ export function registerSlowDoorInteraction({ getControl, requestStep, libWrappe
     }, 'MIXED');
   }
   document.addEventListener('wheel', (event) => {
-    const view = globalThis.canvas?.app?.view ?? globalThis.canvas?.app?.canvas;
-    const hover = document.elementFromPoint?.(event.clientX, event.clientY);
     if (!event.shiftKey) {
       gesture = null;
       return;
     }
-    if (event.target !== view && hover !== view && !view?.contains?.(event.target)) return;
+    const view = globalThis.canvas?.app?.view ?? globalThis.canvas?.app?.canvas;
+    const overCanvas =
+      event.target === view ||
+      !!view?.contains?.(event.target) ||
+      document.elementFromPoint?.(event.clientX, event.clientY) === view;
+    if (!overCanvas) return;
     consume(event);
   }, { capture: true, passive: false });
   document.addEventListener('keyup', (event) => { if (event.key === 'Shift') gesture = null; });

@@ -174,11 +174,7 @@ export class VisionerTokenManager extends foundry.applications.api.ApplicationV2
           changes.y !== undefined
         ) {
           // Small delay to allow AVS to process the movement
-          setTimeout(() => {
-            if (this.rendered) {
-              this.render({ force: true });
-            }
-          }, 100);
+          this._scheduleAutoRefresh(100);
         }
       }
     });
@@ -192,13 +188,19 @@ export class VisionerTokenManager extends foundry.applications.api.ApplicationV2
         (observerId === managedId || targetId === managedId)
       ) {
         // Small delay to ensure the change is fully processed
-        setTimeout(() => {
-          if (this.rendered) {
-            this.render({ force: true });
-          }
-        }, 50);
+        this._scheduleAutoRefresh(50);
       }
     });
+  }
+
+  _scheduleAutoRefresh(delay) {
+    if (this._autoRefreshTimer) clearTimeout(this._autoRefreshTimer);
+    this._autoRefreshTimer = setTimeout(() => {
+      this._autoRefreshTimer = null;
+      if (this.rendered) {
+        this.render({ force: true });
+      }
+    }, delay);
   }
 
   /**
@@ -206,6 +208,10 @@ export class VisionerTokenManager extends foundry.applications.api.ApplicationV2
    * @private
    */
   _cleanupAutoRefresh() {
+    if (this._autoRefreshTimer) {
+      clearTimeout(this._autoRefreshTimer);
+      this._autoRefreshTimer = null;
+    }
     if (this._updateTokenHook) {
       Hooks.off('updateToken', this._updateTokenHook);
       this._updateTokenHook = null;

@@ -76,15 +76,22 @@ export class TimedOverrideManager {
 
   static async _shiftRealtimeTimers(deltaMs) {
     if (!canvas.tokens?.placeables) return;
-    for (const token of canvas.tokens.placeables) {
-      try {
-        const updates = this._getRealtimeShiftUpdates(token, deltaMs);
-        for (const { flagKey, updatedData } of updates) {
-          await token.document.setFlag(MODULE_ID, flagKey, updatedData);
-        }
-      } catch (e) {
-        console.warn('PF2E Visioner | Error shifting realtime timers:', e);
+    await Promise.all(
+      canvas.tokens.placeables.map((token) => this._shiftTokenRealtimeTimers(token, deltaMs)),
+    );
+  }
+
+  static async _shiftTokenRealtimeTimers(token, deltaMs) {
+    try {
+      const updates = this._getRealtimeShiftUpdates(token, deltaMs);
+      if (!updates.length) return;
+      const changes = {};
+      for (const { flagKey, updatedData } of updates) {
+        changes[`flags.${MODULE_ID}.${flagKey}`] = updatedData;
       }
+      await token.document.update(changes);
+    } catch (e) {
+      console.warn('PF2E Visioner | Error shifting realtime timers:', e);
     }
   }
 

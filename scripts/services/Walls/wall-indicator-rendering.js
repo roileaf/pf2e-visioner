@@ -94,6 +94,17 @@ function createWallSparkles({ pixi, wallId, container, sparkleCount, random = Ma
   return sparkles;
 }
 
+const GLOW_EXPANSION = 6;
+const INNER_HIGHLIGHT_ALPHA = 0.14;
+
+function drawWallIndicatorGlow({ shimmer, segment, half, color, includeInnerHighlight }) {
+  shimmer.lineStyle(5, getWallIndicatorDarkerColor(color), 1);
+  shimmer.drawPolygon(buildWallIndicatorPolygon(segment, half + GLOW_EXPANSION));
+  if (!includeInnerHighlight) return;
+  shimmer.lineStyle(1, 0xffffff, INNER_HIGHLIGHT_ALPHA);
+  shimmer.drawPolygon(buildWallIndicatorPolygon(segment, half - 2));
+}
+
 function attachWallIndicatorAnimation({
   indicator,
   wall,
@@ -114,6 +125,7 @@ function attachWallIndicatorAnimation({
   const shimmer = new pixi.Graphics();
   markWallDisplayObject(shimmer, wallId);
   effectContainer.addChild(shimmer);
+  drawWallIndicatorGlow({ shimmer, segment, half, color, includeInnerHighlight });
 
   const sparkles = createWallSparkles({
     pixi,
@@ -132,21 +144,7 @@ function attachWallIndicatorAnimation({
 
       const elapsed = (Date.now() - startTime) / 1000;
       indicator.alpha = 1.0;
-      shimmer.clear();
-
-      const breathe = 1.0 + 0.12 * Math.sin(elapsed * 1.2);
-      const glowAlpha = 0.35 + 0.2 * Math.sin(elapsed * 0.8);
-      const darkerColor = getWallIndicatorDarkerColor(color);
-      const glowExpansion = 6 * breathe;
-
-      shimmer.lineStyle(5, darkerColor, glowAlpha);
-      shimmer.drawPolygon(buildWallIndicatorPolygon(segment, half + glowExpansion));
-
-      if (includeInnerHighlight) {
-        const highlightAlpha = 0.05 + 0.03 * Math.sin(elapsed * 1.5);
-        shimmer.lineStyle(1, 0xffffff, highlightAlpha);
-        shimmer.drawPolygon(buildWallIndicatorPolygon(segment, half - 2));
-      }
+      shimmer.alpha = 0.35 + 0.2 * Math.sin(elapsed * 0.8);
 
       sparkles.forEach((sparkle, i) => {
         const sparkleTime = elapsed * sparkle._moveSpeed + i * 0.8;

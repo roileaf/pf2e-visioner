@@ -90,20 +90,8 @@ export class AutoCoverHooks {
         return instance.onRenderChatMessage.bind(instance)(message, html);
       });
 
-      // Also test createChatMessage to see if we should inject indicators there
-      Hooks.on('createChatMessage', () => {
-        // Hook for potential future use
-      });
-
       // Dialog hooks
       Hooks.on('renderCheckModifiersDialog', instance.onRenderCheckModifiersDialog.bind(instance));
-
-      // Debug hook to test if any dialog hooks are firing
-      Hooks.on('renderApplication', (app) => {
-        if (app.constructor.name.includes('Check') || app.constructor.name.includes('Dialog')) {
-          // Hook for potential debugging - currently unused
-        }
-      });
 
       // Token hooks
       Hooks.on('updateToken', instance.onUpdateToken.bind(instance));
