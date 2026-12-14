@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.18.0] - 2026-12-14
+
+### Added
+
+- **Simplify Lights tool** (Lighting scene controls, GM only). Merges nearby ambient lights that look the same (colour, animation, intensity, bright/dim ratio, elevation) into one light at their centre, with a dim radius that still reaches everything the originals lit. Pick a merge distance and see the before and after light counts before anything changes. Lights that respect walls are only merged when the new light can reach every original without crossing a wall. Darkness sources, directional lights, lights that provide vision, hidden lights and lights carrying module flags are never changed. Undo restores the original lights with their original ids, even after several runs.
+
 ## [8.17.2] - 2026-12-14
 
 ### Performance
