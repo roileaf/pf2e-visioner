@@ -1534,6 +1534,17 @@ export function registerUIHooks() {
           },
         });
 
+        addTool(lighting.tools, {
+          name: 'pf2e-visioner-simplify-lights',
+          title: game.i18n.localize('PF2E_VISIONER.LIGHT_SIMPLIFY.TITLE'),
+          icon: 'fas fa-lightbulb',
+          button: true,
+          onChange: async () => {
+            const { LightSimplifyDialog } = await import('../ui/dialogs/LightSimplifyDialog.js');
+            new LightSimplifyDialog().render(true);
+          },
+        });
+
         // Darkness Mode tool (dialog-based): Plain Darkness vs Heightened Darkness
         const selectedLights = canvas?.lighting?.controlled ?? [];
         const isHeightened = (l) => {

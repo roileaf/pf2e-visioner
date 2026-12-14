@@ -1804,6 +1804,21 @@
       "APPLIED": "Walls simplified: {before} → {after}.",
       "UNDONE": "Wall simplification undone.",
       "FAILED": "Wall simplification failed. See console."
+    },
+    "LIGHT_SIMPLIFY": {
+      "TITLE": "Simplify Lights",
+      "DESCRIPTION": "Merges nearby ambient lights that share the same look (colour, animation, intensity, bright/dim ratio, elevation) into a single light at their centre, with a dim radius that still reaches everything the originals lit. Fewer light sources means much less work for every client each frame.",
+      "TOLERANCE": "Merge distance (grid units)",
+      "TOLERANCE_HINT": "Lights closer than this to each other are merged. Lights constrained by walls are only merged when the new light can reach every original without crossing a wall. 0 merges nothing.",
+      "PREVIEW": "{before} lights → {after} lights ({removed} removed)",
+      "SKIPPED": "Darkness sources, directional lights, lights that provide vision, hidden lights and lights carrying module flags are never changed.",
+      "BACKUP_AVAILABLE": "Previous simplifications of this scene can be undone ({count} original lights stored).",
+      "APPLY": "Simplify",
+      "UNDO": "Undo simplification",
+      "CANCEL": "Cancel",
+      "APPLIED": "Lights simplified: {before} → {after}.",
+      "UNDONE": "Light simplification undone.",
+      "FAILED": "Light simplification failed. See console."
     }
   }
 }

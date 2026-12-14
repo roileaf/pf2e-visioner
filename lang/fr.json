@@ -1330,6 +1330,21 @@
       "ALLOW_FIELD_LABEL": "Allow Peeking",
       "NOT_ALLOWED": "Peeking is not allowed through this door.",
       "TOO_FAR": "You are too far from the door to peek through it."
+    },
+    "LIGHT_SIMPLIFY": {
+      "TITLE": "Simplifier les lumières",
+      "DESCRIPTION": "Fusionne les lumières ambiantes proches qui partagent le même aspect (couleur, animation, intensité, rapport vive/faible, élévation) en une seule lumière placée en leur centre, dont le rayon de lumière faible atteint toujours tout ce que les originales éclairaient. Moins de sources lumineuses, c'est beaucoup moins de travail pour chaque client à chaque image.",
+      "TOLERANCE": "Distance de fusion (unités de grille)",
+      "TOLERANCE_HINT": "Les lumières plus proches que cette distance sont fusionnées. Les lumières limitées par les murs ne sont fusionnées que si la nouvelle lumière atteint chaque originale sans traverser de mur. 0 ne fusionne rien.",
+      "PREVIEW": "{before} lumières → {after} lumières ({removed} supprimées)",
+      "SKIPPED": "Les sources de ténèbres, les lumières directionnelles, celles qui fournissent la vision, les lumières cachées et celles portant des flags de module ne sont jamais modifiées.",
+      "BACKUP_AVAILABLE": "Les simplifications précédentes de cette scène peuvent être annulées ({count} lumières d'origine conservées).",
+      "APPLY": "Simplifier",
+      "UNDO": "Annuler la simplification",
+      "CANCEL": "Annuler",
+      "APPLIED": "Lumières simplifiées : {before} → {after}.",
+      "UNDONE": "Simplification des lumières annulée.",
+      "FAILED": "Échec de la simplification des lumières. Voir la console."
     }
   }
 }

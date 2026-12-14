@@ -1602,6 +1602,21 @@
       "ALLOW_FIELD_LABEL": "Allow Peeking",
       "NOT_ALLOWED": "Peeking is not allowed through this door.",
       "TOO_FAR": "You are too far from the door to peek through it."
+    },
+    "LIGHT_SIMPLIFY": {
+      "TITLE": "Uprość światła",
+      "DESCRIPTION": "Łączy pobliskie światła otoczenia o tym samym wyglądzie (kolor, animacja, intensywność, stosunek jasnego do przyćmionego, wysokość) w jedno światło w ich środku, którego promień przyćmionego światła nadal sięga wszystkiego, co oświetlały oryginały. Mniej źródeł światła to znacznie mniej pracy dla każdego klienta w każdej klatce.",
+      "TOLERANCE": "Odległość łączenia (jednostki siatki)",
+      "TOLERANCE_HINT": "Światła bliżej siebie niż ta odległość zostaną połączone. Światła ograniczone ścianami są łączone tylko wtedy, gdy nowe światło sięga każdego oryginału bez przechodzenia przez ścianę. 0 nie łączy niczego.",
+      "PREVIEW": "{before} świateł → {after} świateł (usunięto {removed})",
+      "SKIPPED": "Źródła ciemności, światła kierunkowe, światła zapewniające widzenie, ukryte światła i światła z flagami modułów nigdy nie są zmieniane.",
+      "BACKUP_AVAILABLE": "Poprzednie uproszczenia tej sceny można cofnąć (zapisano {count} oryginalnych świateł).",
+      "APPLY": "Uprość",
+      "UNDO": "Cofnij uproszczenie",
+      "CANCEL": "Anuluj",
+      "APPLIED": "Uproszczono światła: {before} → {after}.",
+      "UNDONE": "Cofnięto uproszczenie świateł.",
+      "FAILED": "Uproszczenie świateł nie powiodło się. Zobacz konsolę."
     }
   }
 }
