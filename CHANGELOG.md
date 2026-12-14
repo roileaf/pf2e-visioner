@@ -1,5 +1,15 @@
 # Changelog
 
+## [8.17.2] - 2026-12-14
+
+### Performance
+
+- **Seek, Hide, Sneak, Point Out and Token Manager overrides save in one go.** Applying one to several targets now writes each observer's visibility once, instead of two to four separate saves per target.
+- **Fewer redraws while tokens move.** The Token Manager redraws once for a burst of moves, lesser cover is re-checked once for overlapping moves, and the hidden-hazard check skips ordinary tokens straight away.
+- **Hidden wall indicators are drawn once**, and only their glow fades in and out, instead of being redrawn every frame for every wall.
+- **Unpausing moves all of a token's timers in one update.**
+- **Smaller fixes:** work skipped while panning runs once the pan ends, Night Eyes frees the filters it removes, the Peek heartbeat only runs while someone is peeking, and the slow-door check ignores ordinary scrolling.
+
 ## [8.17.1] - 2026-12-11
 
 ### Fixed
