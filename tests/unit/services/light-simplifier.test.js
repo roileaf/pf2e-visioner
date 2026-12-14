@@ -64,8 +64,42 @@ describe('light simplifier', () => {
     expect(isSimplifiableLight(light(0, 0, { hidden: true }))).toBe(false);
     expect(isSimplifiableLight(light(0, 0, { config: { bright: 0, dim: 0 } }))).toBe(false);
     expect(isSimplifiableLight(light(0, 0, { flags: { 'pf2e-visioner': { darknessRank: 4 } } }))).toBe(false);
-    expect(isSimplifiableLight(light(0, 0, { flags: { 'some-module': { tag: 'x' } } }))).toBe(false);
+    expect(isSimplifiableLight(light(0, 0, { flags: { 'pf2e-visioner': { heightenedDarkness: true } } }))).toBe(
+      false,
+    );
+    expect(isSimplifiableLight(light(0, 0, { flags: { 'some-module': { tag: 'x' } } }))).toBe(true);
     expect(isSimplifiableLight(light(0, 0, { flags: { 'some-module': {} } }))).toBe(true);
+  });
+
+  test('visioner default darkness flags count as no flags', () => {
+    const visionerDefaults = { 'pf2e-visioner': { darknessRank: '', heightenedDarkness: false } };
+    const defaulted = light(0, 0, { flags: visionerDefaults });
+    expect(isSimplifiableLight(defaulted)).toBe(true);
+    expect(lightSignature(defaulted)).toBe(lightSignature(light(0, 0)));
+  });
+
+  const animaterFlags = (moths) => ({
+    animater: { chimney: 'false', flame: 'false', moths, smoke: 'false', smokeColor: 'blue' },
+  });
+
+  test('lights with identical module flags merge and keep those flags', () => {
+    const docs = [light(0, 0, { flags: animaterFlags('true') }), light(20, 0, { flags: animaterFlags('true') })];
+    const plan = planLightSimplification(docs, { tolerance: 10, pxPerUnit: 10 });
+    expect(plan.deleteIds.sort()).toEqual(['l1', 'l2']);
+    expect(plan.creates[0].flags).toEqual(animaterFlags('true'));
+  });
+
+  test('lights with different module flags do not merge', () => {
+    const docs = [light(0, 0, { flags: animaterFlags('true') }), light(20, 0, { flags: animaterFlags('false') })];
+    const plan = planLightSimplification(docs, { tolerance: 10, pxPerUnit: 10 });
+    expect(plan.deleteIds).toEqual([]);
+  });
+
+  test('visioner defaults do not stop a light merging with an unflagged one', () => {
+    const visionerDefaults = { 'pf2e-visioner': { darknessRank: '', heightenedDarkness: false } };
+    const docs = [light(0, 0, { flags: visionerDefaults }), light(20, 0)];
+    const plan = planLightSimplification(docs, { tolerance: 10, pxPerUnit: 10 });
+    expect(plan.deleteIds.sort()).toEqual(['l1', 'l2']);
   });
 
   test('clusters lights that are within tolerance and share a signature', () => {

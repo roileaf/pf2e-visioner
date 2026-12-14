@@ -1337,7 +1337,7 @@
       "TOLERANCE": "Distance de fusion (unités de grille)",
       "TOLERANCE_HINT": "Les lumières plus proches que cette distance sont fusionnées. Les lumières limitées par les murs ne sont fusionnées que si la nouvelle lumière atteint chaque originale sans traverser de mur. 0 ne fusionne rien.",
       "PREVIEW": "{before} lumières → {after} lumières ({removed} supprimées)",
-      "SKIPPED": "Les sources de ténèbres, les lumières directionnelles, celles qui fournissent la vision, les lumières cachées et celles portant des flags de module ne sont jamais modifiées.",
+      "SKIPPED": "Les sources de ténèbres, les lumières directionnelles, celles qui fournissent la vision et les lumières cachées ne sont jamais modifiées. Les lumières ne fusionnent qu'avec celles portant les mêmes flags de module.",
       "BACKUP_AVAILABLE": "Les simplifications précédentes de cette scène peuvent être annulées ({count} lumières d'origine conservées).",
       "APPLY": "Simplifier",
       "UNDO": "Annuler la simplification",

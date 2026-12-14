@@ -19,8 +19,24 @@ function hasContent(value) {
   return Object.values(value).some(hasContent);
 }
 
-function hasFlags(doc) {
-  return hasContent(lightSource(doc).flags);
+const VISIONER_SCOPE = 'pf2e-visioner';
+
+function isVisionerDarkness(flags) {
+  const own = flags?.[VISIONER_SCOPE];
+  const heightened = own?.heightenedDarkness === true || own?.heightenedDarkness === 'true';
+  return heightened || Number(own?.darknessRank) > 0;
+}
+
+function pruneEmpty(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  const entries = Object.entries(value).filter(([, entry]) => hasContent(entry));
+  return Object.fromEntries(entries.map(([key, entry]) => [key, pruneEmpty(entry)]));
+}
+
+function comparableFlags(flags) {
+  const { [VISIONER_SCOPE]: own, ...rest } = flags ?? {};
+  const { darknessRank, heightenedDarkness, ...otherOwn } = own ?? {};
+  return pruneEmpty({ ...rest, [VISIONER_SCOPE]: otherOwn });
 }
 
 function brightRatio(config) {
@@ -32,7 +48,7 @@ function brightRatio(config) {
 export function lightSignature(doc) {
   const { _id, x, y, rotation, locked, flags, name, config = {}, ...rest } = lightSource(doc);
   const { bright, dim, ...style } = config;
-  return stableStringify({ ...rest, config: style, ratio: brightRatio(config) });
+  return stableStringify({ ...rest, config: style, ratio: brightRatio(config), flags: comparableFlags(flags) });
 }
 
 export function isSimplifiableLight(doc) {
@@ -42,7 +58,7 @@ export function isSimplifiableLight(doc) {
   if (Number(config.angle ?? FULL_CIRCLE) < FULL_CIRCLE) return false;
   if (!(Number(config.dim) > 0) && !(Number(config.bright) > 0)) return false;
   if (doc.vision || doc.hidden) return false;
-  return !hasFlags(doc);
+  return !isVisionerDarkness(lightSource(doc).flags);
 }
 
 function distance(a, b) {

@@ -1811,7 +1811,7 @@
       "TOLERANCE": "Merge distance (grid units)",
       "TOLERANCE_HINT": "Lights closer than this to each other are merged. Lights constrained by walls are only merged when the new light can reach every original without crossing a wall. 0 merges nothing.",
       "PREVIEW": "{before} lights → {after} lights ({removed} removed)",
-      "SKIPPED": "Darkness sources, directional lights, lights that provide vision, hidden lights and lights carrying module flags are never changed.",
+      "SKIPPED": "Darkness sources, directional lights, lights that provide vision and hidden lights are never changed. Lights only merge with lights that carry the same module flags.",
       "BACKUP_AVAILABLE": "Previous simplifications of this scene can be undone ({count} original lights stored).",
       "APPLY": "Simplify",
       "UNDO": "Undo simplification",

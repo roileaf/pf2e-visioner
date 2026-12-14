@@ -1609,7 +1609,7 @@
       "TOLERANCE": "Odległość łączenia (jednostki siatki)",
       "TOLERANCE_HINT": "Światła bliżej siebie niż ta odległość zostaną połączone. Światła ograniczone ścianami są łączone tylko wtedy, gdy nowe światło sięga każdego oryginału bez przechodzenia przez ścianę. 0 nie łączy niczego.",
       "PREVIEW": "{before} świateł → {after} świateł (usunięto {removed})",
-      "SKIPPED": "Źródła ciemności, światła kierunkowe, światła zapewniające widzenie, ukryte światła i światła z flagami modułów nigdy nie są zmieniane.",
+      "SKIPPED": "Źródła ciemności, światła kierunkowe, światła zapewniające widzenie i ukryte światła nigdy nie są zmieniane. Światła łączą się tylko ze światłami o tych samych flagach modułów.",
       "BACKUP_AVAILABLE": "Poprzednie uproszczenia tej sceny można cofnąć (zapisano {count} oryginalnych świateł).",
       "APPLY": "Uprość",
       "UNDO": "Cofnij uproszczenie",
