@@ -384,7 +384,7 @@ describe('door peek approval socket handlers', () => {
     );
   });
 
-  test('targeted socket helper uses socketlib executeForUsers argument order', () => {
+  test('targeted socket helper sends to just that user', () => {
     const executeForUsers = jest.fn();
     _socketService._socket = { executeForUsers };
 

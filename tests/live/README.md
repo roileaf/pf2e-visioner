@@ -103,7 +103,7 @@ Actions, publish releases, or enter the production ZIP. Migrations are excluded.
 ## First run
 
 1. Use the repository source checkout, not the installed release ZIP. Open a terminal in its root directory. Install Node 20.17+ or 22.13+.
-2. In Foundry Setup, launch a disposable Foundry 14 / PF2e world whose ID is `visioner-qa`. Enable this Visioner module, lib-wrapper, and socketlib. The runner does not create or switch worlds.
+2. In Foundry Setup, launch a disposable Foundry 14 / PF2e world whose ID is `visioner-qa`. Enable this Visioner module and lib-wrapper. The runner does not create or switch worlds.
 3. Create a GM account with a password, a separate player account, and a second GM account for the full suite's handover test. Assign the player a lobby character. Close other sessions logged in as these GMs before testing.
 4. Run `npm ci`, then `npx playwright install chromium` once to install dependencies and the browser.
 5. Run `npm run test:live:full`. Enter the Foundry URL and requested account credentials. Enter accepts saved defaults; blank player passwords require confirmation. The runner unpauses the QA world itself.

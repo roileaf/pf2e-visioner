@@ -92,7 +92,7 @@ export function adjustSlowDoor(doc, direction, user, tokenIds = [], gestureId) {
   });
 }
 
-// Socketlib supplies the caller identity; never accept it from the payload.
+// ModuleSocket supplies the caller identity; never accept it from the payload.
 export function slowDoorStepHandler(payload) {
   if (!globalThis.game?.user?.isGM) return false;
   const callerId = this?.socketdata?.userId;

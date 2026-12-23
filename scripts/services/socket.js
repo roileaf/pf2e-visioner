@@ -1,7 +1,7 @@
 import { MODULE_ID } from '../constants.js';
 import { updateCanvasPerception } from '../helpers/perception-refresh.js';
 import { requestFullVisibilityScopeRecalc } from './runtime-state.js';
-import { showNotification } from '../utils.js';
+import { ModuleSocket } from './ModuleSocket.js';
 import { isPointInCone } from './Peek/peek-geometry.js';
 import { peekRegistry } from './Peek/PeekRegistry.js';
 import { peekGmOverlay } from './Peek/peek-gm-overlay.js';
@@ -12,32 +12,38 @@ import { AVS_WRITER_HEARTBEAT_CHANNEL, handleAvsWriterHeartbeat } from './avs-wr
 // Avoid name collision with Foundry/socket.io global `socket`
 // No module-scoped socket reference required; use the service wrapper
 
+// Requests name the player they came from. Use who the server says sent it, not the payload.
+function fromSender(handler) {
+  return function (payload) {
+    const { userId } = this.socketdata;
+    return handler(
+      payload && { ...payload, userId, userName: game.users.get(userId)?.name ?? payload.userName },
+    );
+  };
+}
+
 class SocketService {
   constructor() {
     this._socket = null;
   }
   register() {
-    if (typeof socketlib === 'undefined') {
-      showNotification('PF2E_VISIONER.NOTIFICATIONS.NO_SOCKETLIB_INSTALLED', 'warn');
-      return null;
-    }
-    this._socket = socketlib.registerModule(MODULE_ID);
+    this._socket = new ModuleSocket(MODULE_ID);
     this._socket.register(REFRESH_CHANNEL, refreshLocalPerception);
     this._socket.register(POINT_OUT_CHANNEL, pointOutHandler);
-    this._socket.register(SEEK_TEMPLATE_CHANNEL, seekTemplateHandler);
-    this._socket.register(POINTOUT_REQUEST_CHANNEL, pointOutRequestHandler);
-    this._socket.register(TAKE_COVER_REQUEST_CHANNEL, takeCoverRequestHandler);
+    this._socket.register(SEEK_TEMPLATE_CHANNEL, fromSender(seekTemplateHandler));
+    this._socket.register(POINTOUT_REQUEST_CHANNEL, fromSender(pointOutRequestHandler));
+    this._socket.register(TAKE_COVER_REQUEST_CHANNEL, fromSender(takeCoverRequestHandler));
     this._socket.register(WALL_VISUALS_CHANNEL, updateWallVisualsHandler);
-    this._socket.register(PEEK_UPDATE_CHANNEL, peekUpdateHandler);
+    this._socket.register(PEEK_UPDATE_CHANNEL, fromSender(peekUpdateHandler));
     this._socket.register(PEEK_END_CHANNEL, peekEndHandler);
-    this._socket.register(PEEK_APPROVAL_REQUEST_CHANNEL, doorPeekApprovalRequestHandler);
+    this._socket.register(PEEK_APPROVAL_REQUEST_CHANNEL, fromSender(doorPeekApprovalRequestHandler));
     this._socket.register(PEEK_APPROVAL_RESPONSE_CHANNEL, doorPeekApprovalResponseHandler);
     this._socket.register(PEEK_REVEAL_REFRESH_CHANNEL, peekRevealRefreshHandler);
     this._socket.register('SlowDoorStep', slowDoorStepHandler);
     this._socket.register(AVS_WRITER_HEARTBEAT_CHANNEL, handleAvsWriterHeartbeat);
     this._socket.register(
       STEALTH_INITIATIVE_COVER_REQUEST_CHANNEL,
-      stealthInitiativeCoverRequestHandler,
+      fromSender(stealthInitiativeCoverRequestHandler),
     );
     this._socket.register(
       STEALTH_INITIATIVE_COVER_RESPONSE_CHANNEL,
@@ -51,10 +57,16 @@ class SocketService {
     return this._socket;
   }
   executeForEveryone(channel, ...args) {
-    this._socket?.executeForEveryone?.(channel, ...args);
+    this._send(channel, this._socket?.executeForEveryone?.(channel, ...args));
   }
   executeAsGM(channel, ...args) {
-    this._socket?.executeAsGM?.(channel, ...args);
+    this._send(channel, this._socket?.executeAsGM?.(channel, ...args));
+  }
+  // Nobody waits for these, so a failure (such as no GM online) is only logged.
+  _send(channel, sent) {
+    Promise.resolve(sent).catch((error) =>
+      console.warn(`[${MODULE_ID}] ${channel} was not delivered:`, error),
+    );
   }
 }
 
@@ -869,19 +881,8 @@ export function executeSocketForUser(channel, userId, ...args) {
   const targetUserId = userId || null;
   const socket = _socketService.socket;
   if (!channel || !targetUserId || !socket) return false;
-  if (typeof socket.executeForUsers === 'function') {
-    socket.executeForUsers(channel, [targetUserId], ...args);
-    return true;
-  }
-  if (typeof socket.executeAsUser === 'function') {
-    socket.executeAsUser(channel, targetUserId, ...args);
-    return true;
-  }
-  if (typeof socket.executeForUser === 'function') {
-    socket.executeForUser(channel, targetUserId, ...args);
-    return true;
-  }
-  return false;
+  socket.executeForUsers(channel, [targetUserId], ...args);
+  return true;
 }
 
 function escapeHtml(value) {

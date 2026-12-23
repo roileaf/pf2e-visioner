@@ -28,7 +28,6 @@ export default [
         PIXI: 'readonly',
         Handlebars: 'readonly',
         libWrapper: 'readonly',
-        socketlib: 'readonly',
         Dialog: 'readonly',
         SettingsConfig: 'readonly',
         Item: 'readonly',

@@ -31,7 +31,7 @@ Partially open doors show an amber outline and angle badge on the door control
 (for example **35°**). The badge clears when fully closed or fully open and
 follows Foundry's normal door control visibility, including secret doors.
 
-Locked doors remain locked. Players need door-control permission, socketlib,
+Locked doors remain locked. Players need door-control permission
 and a connected GM; player interaction is disabled while the game is paused.
 Players must select an owned creature or party token within manipulate reach of
 the doorway (minimum 5 feet). Reach is checked on every scroll step; GMs can
@@ -142,7 +142,6 @@ from GitHub workflows and release ZIPs.
 - Foundry VTT v13.341+
 - PF2e System v7.0.0+
 - lib-wrapper
-- Recommended: socketlib (for cross-client perception refresh)
 
 ---
 

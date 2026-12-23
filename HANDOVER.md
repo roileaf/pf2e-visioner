@@ -775,7 +775,7 @@ api.clearAllSceneData();### 1. Token vs TokenDocument Distinction
 
 ### Performance Optimization
 
-1. Enable debug mode for telemetry- **Cross-client**: Uses socketlib for perception refresh broadcasts
+1. Enable debug mode for telemetry- **Cross-client**: Uses Foundry's module socket for perception refresh broadcasts
 
 2. Check cache hit rates in console- **Race conditions**: GM-only operations prevent conflicts
 
@@ -945,7 +945,6 @@ npm run test:ci       # CI mode with strict requirements
 ### Required Modules
 
 - **lib-wrapper**: For safe function wrapping (auto-cover system)
-- **socketlib**: Cross-client communication (optional but recommended)
 
 ### Development Dependencies
 

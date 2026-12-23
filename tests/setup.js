@@ -1011,18 +1011,6 @@ global.libWrapper = {
   ignore: jest.fn(),
 };
 
-// Mock socketlib
-global.socketlib = {
-  registerModule: jest.fn(() => ({
-    registerFunction: jest.fn(),
-    executeAsGM: jest.fn((func) => func()),
-    executeAsUser: jest.fn((func) => func()),
-    executeForAllGMs: jest.fn((func) => func()),
-    executeForOthers: jest.fn((func) => func()),
-    executeForUser: jest.fn((func) => func()),
-  })),
-};
-
 // Setup before each test
 beforeEach(() => {
   // Reset all mocks
