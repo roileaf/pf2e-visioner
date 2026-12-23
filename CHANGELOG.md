@@ -1,5 +1,16 @@
 # Changelog
 
+## [8.18.3] - 2026-12-23
+
+### Changed
+
+- **socketlib is no longer needed.** Visioner now uses Foundry's own sockets, so there is one less module to install. Keep socketlib on until everyone has reloaded after updating; then you can turn it off if nothing else uses it.
+
+### Fixed
+
+- **Players could get past the peek block.** A player using the browser console could pretend to be the GM and peek while player peeking was blocked. Peek, Seek, Point Out, Take Cover and stealth initiative cover requests now always count as coming from the player who really sent them.
+- **Requests left waiting when a GM leaves.** If the GM who was asked for something disconnects while another GM stays online, the request now ends instead of waiting forever.
+
 ## [8.18.2] - 2026-12-23
 
 ### Performance
