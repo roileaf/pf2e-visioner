@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [8.18.2] - 2026-12-23
 
 ### Performance
 
