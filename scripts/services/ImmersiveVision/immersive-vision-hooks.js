@@ -1,5 +1,6 @@
 import { MODULE_ID } from '../../constants.js';
 import { getVisibilityBetween } from '../../utils.js';
+import { getCachedSettingValue } from '../../utils/setting-value-cache.js';
 import { DarkAdaptation } from './dark-adaptation.js';
 import {
   collectDaylightBehaviors,
@@ -110,7 +111,10 @@ function screenEffectsWanted() {
 }
 
 function tokenEffectsWanted() {
-  return readSetting('nightEyesGlimpse', false) || readSetting('nightEyesSilhouette', false);
+  return (
+    getCachedSettingValue('nightEyesGlimpse', false) ||
+    getCachedSettingValue('nightEyesSilhouette', false)
+  );
 }
 
 function nightEyesContext() {

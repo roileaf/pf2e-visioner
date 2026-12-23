@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Performance
+
+- **Smoother token movement with Night Eyes off.** Visioner looked up both Night Eyes settings many times per frame while a token moved, even with both turned off. It now remembers them and updates when either one changes.
+
 ## [8.18.1] - 2026-12-14
 
 ### Fixed
