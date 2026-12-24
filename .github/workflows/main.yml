@@ -196,44 +196,81 @@ jobs:
 
   # Publish to Foundry VTT (only after successful build, excluding pre-releases)
   publish-to-foundry:
+    if: ${{ always() && ((github.event_name == 'release' && github.event.release.prerelease != true && needs.build.result == 'success') || github.event_name == 'workflow_dispatch') }}
+    needs: build
     runs-on: ubuntu-latest
-    needs: [build]
-    if: ${{ always() && (((github.event_name == 'release' && github.event.release.prerelease != true) && needs.build.result == 'success') || github.event_name == 'workflow_dispatch') }}
     permissions:
       actions: read
       contents: read
-
+    # One at a time, so two releases can't both find that nothing was published yet.
+    concurrency: publish-to-foundry
+    env:
+      FVTT_API_TOKEN: ${{ secrets.FVTT_API_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG_NAME: ${{ inputs.tag || github.event.release.tag_name }}
+      DRY_RUN: ${{ inputs.dry_run || false }}
+      MANIFEST_URL: https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag || github.event.release.tag_name }}/module.json
+      NOTES_URL: https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md
     steps:
-      - name: Check The Release Exists
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+      - name: Check the release exists
+        shell: bash
         run: |
-          gh release view "$TAG" --repo "${{ github.repository }}" --json assets --jq '.assets[].name' | grep -qx module.json \
-            || { echo "::error::Release $TAG has no module.json asset; publish it on GitHub first."; exit 1; }
+          gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -x module.json \
+            || { echo "::error::Release $TAG_NAME has no module.json; publish it on GitHub first."; exit 1; }
 
       # Foundry revokes the API key when a package publishes too often: at most one release per 24 hours.
-      - name: Allow One Foundry Release Per 24 Hours
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.event.release.tag_name }}
+      # Only runs whose last step says Foundry got the release count, not dry runs or runs without a token.
+      # "Publish to Foundry VTT" is what that step was called before 2026-12-24.
+      - name: Allow one Foundry release per 24 hours
+        if: env.DRY_RUN != 'true'
+        shell: bash
         run: |
-          since=$(date -u -d '24 hours ago' +%s)
-          gh api "repos/${{ github.repository }}/actions/workflows/main.yml/runs?per_page=100" \
-            --jq '.workflow_runs[] | select(.id != ${{ github.run_id }}) | "\(.id) \(.created_at)"' |
-          while read -r id created; do
-            [ "$(date -u -d "$created" +%s)" -lt "$since" ] && continue
-            published=$(gh api "repos/${{ github.repository }}/actions/runs/$id/jobs" \
-              --jq '[.jobs[] | select(.name == "publish-to-foundry" and .conclusion == "success")] | length')
-            if [ "$published" -gt 0 ]; then
-              echo "::error::Foundry already received a release from run $id at $created (within 24 hours). $TAG stays on GitHub only; its update link works. Publish it later with Run workflow (Publish to Foundry)."
+          since="$(date -u -d '24 hours ago' +%s)"
+          runs="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/main.yml/runs?per_page=100" \
+            --jq ".workflow_runs[] | select(.id != $GITHUB_RUN_ID and .event != \"push\" and .event != \"pull_request\") | \"\(.id) \(.updated_at)\"")"
+          while read -r id updated; do
+            if [[ -z "$id" || "$(date -u -d "$updated" +%s)" -lt "$since" ]]; then continue; fi
+            published="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs" \
+              --jq '[.jobs[].steps[]? | select((.name == "Foundry received this release" or .name == "Publish to Foundry VTT") and .conclusion == "success")] | length')"
+            if [[ "$published" -gt 0 ]]; then
+              echo "::error::Foundry already received a release from run $id at $updated (within 24 hours). $TAG_NAME stays on GitHub only; its install link works. Publish it later with Run workflow."
               exit 1
             fi
-          done
+          done <<<"$runs"
 
-      - name: Publish to Foundry VTT
-        if: ${{ github.event.release.prerelease != true }}
-        uses: JamesIves/fetch-api-data-action@v2
-        with:
-          endpoint: https://foundryvtt.com/_api/packages/release_version/
-          configuration: '{ "method": "POST", "headers": { "Content-Type": "application/json", "Authorization": "${{ secrets.FVTT_API_TOKEN }}" }, "body": { "id": "pf2e-visioner", "dry-run": ${{ github.event_name == ''workflow_dispatch'' && inputs.dry_run || false }}, "release": { "version": "${{ github.event_name == ''workflow_dispatch'' && inputs.tag || github.event.release.tag_name }}", "manifest": "https://github.com/${{github.repository}}/releases/download/${{ github.event_name == ''workflow_dispatch'' && inputs.tag || github.event.release.tag_name }}/module.json", "notes": "https://github.com/${{github.repository}}/blob/main/CHANGELOG.md", "compatibility": { "minimum": "13", "verified": "14", "maximum": "" } } } }'
+      - name: Publish stable version to Foundry VTT
+        id: publish
+        shell: bash
+        run: |
+          if [[ -z "$FVTT_API_TOKEN" ]]; then
+            echo "FVTT_API_TOKEN is not configured; skipping Foundry package publication."
+            exit 0
+          fi
+          VERSION="${TAG_NAME#v}"
+          PAYLOAD="$(jq -n \
+            --arg version "$VERSION" \
+            --arg manifest "$MANIFEST_URL" \
+            --arg notes "$NOTES_URL" \
+            --argjson dry "$DRY_RUN" \
+            '{
+              id: "pf2e-visioner",
+              "dry-run": $dry,
+              release: {
+                version: $version,
+                manifest: $manifest,
+                notes: $notes,
+                compatibility: { minimum: "13", verified: "14", maximum: "" }
+              }
+            }')"
+          curl --fail-with-body \
+            --request POST \
+            --header "Authorization: $FVTT_API_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data "$PAYLOAD" \
+            https://foundryvtt.com/_api/packages/release_version/
+          if [[ "$DRY_RUN" != "true" ]]; then echo "published=true" >> "$GITHUB_OUTPUT"; fi
+
+      # The 24-hour check looks for this step in earlier runs.
+      - name: Foundry received this release
+        if: steps.publish.outputs.published == 'true'
+        run: echo "$TAG_NAME"
