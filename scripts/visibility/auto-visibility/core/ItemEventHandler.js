@@ -240,7 +240,9 @@ export class ItemEventHandler {
       itemName.includes('thoughtsense') ||
       itemName.includes('lifesense') ||
       itemName.includes('apparition sense') ||
-      itemName.includes('deaf');
+      itemName.includes('deaf') ||
+      itemName.includes('silence') ||
+      itemSlug.includes('silence');
 
     // DISABLED: Light-emitting items should be handled by LightingEventHandler via lightingRefresh
     // ItemEventHandler should NOT process physical light sources as they're handled elsewhere

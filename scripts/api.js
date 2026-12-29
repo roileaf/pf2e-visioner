@@ -1351,7 +1351,8 @@ export class Pf2eVisionerApi {
           sensingSummary.hearing &&
           !isDeafened &&
           hearingDistance <=
-          (applyActiveSceneHearingRangeLimit(sensingSummary.hearing.range ?? null) ?? Infinity);
+          (applyActiveSceneHearingRangeLimit(sensingSummary.hearing.range ?? null) ?? Infinity) &&
+          !visionAnalyzer.isSoundBlocked(observerToken, targetToken);
         const hasScent = sensingSummary.scent && distance <= (sensingSummary.scent?.range || 0);
 
         if (hasHearing && targetConditions.includes('invisible')) {
