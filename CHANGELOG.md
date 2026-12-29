@@ -1,5 +1,12 @@
 # Changelog
 
+## [8.18.4] - 2026-12-29
+
+### Fixed
+
+- **Silenced invisible creatures were explained as heard.** The visibility explanation said "Heard with hearing (imprecise)" for an invisible creature even when Silence or a sound-blocking wall stopped the sound. It now only says so when the creature can be heard.
+- **Silence takes effect right away.** Adding or removing the Silence effect did not refresh visibility, so an invisible creature that was only heard stayed Hidden. It now becomes Undetected. A creature that was seen when it turned invisible still stays Hidden until it Sneaks, as the rules say.
+
 ## [8.18.3] - 2026-12-23
 
 ### Changed
