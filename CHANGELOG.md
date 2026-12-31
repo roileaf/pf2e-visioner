@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.18.5] - 2026-12-31
+
+### Fixed
+
+- **No more forced deletion warnings on Foundry 14.** Visioner still removed some of its token data the old way, which filled the console with "syntax for forced deletion" warnings and would have stopped working in Foundry 16. It now uses the new way everywhere; Foundry 13 works as before.
+
 ## [8.18.4] - 2026-12-29
 
 ### Fixed
