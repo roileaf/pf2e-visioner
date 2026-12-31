@@ -1,5 +1,6 @@
 // Facade around seek template helpers to keep UI layer clean
 
+import { deletionUpdate } from '../../../utils/forced-deletion.js';
 import { MODULE_ID } from '../../../constants.js';
 import { getLegacySceneTemplates } from '../../../utils/legacy-scene-templates.js';
 
@@ -546,9 +547,7 @@ async function clearSeekTemplateFlag(messageId) {
   const msg = game.messages.get(messageId);
   if (!msg) return;
 
-  await msg.update({
-    ['flags.pf2e-visioner.-=seekTemplate']: null,
-  });
+  await msg.update(deletionUpdate('seekTemplate', 'flags.pf2e-visioner'));
   try {
     await msg.render(true);
   } catch (_) {}

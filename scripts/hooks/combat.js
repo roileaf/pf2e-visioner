@@ -2,6 +2,7 @@
  * Combat-related hooks: reset encounter filter for open dialogs
  */
 
+import { deletionUpdate } from '../utils/forced-deletion.js';
 import { MODULE_ID } from '../constants.js';
 import { updateCanvasPerception } from '../helpers/perception-refresh.js';
 import { combatStartCoverService } from '../services/CombatStartCoverService.js';
@@ -184,12 +185,12 @@ export async function handleCombatEnd(combat = null) {
 
         const update = { _id: token.document.id };
         if (currentFlags.visibilityV2) {
-          update[`flags.${MODULE_ID}.-=visibilityV2`] = null;
+          Object.assign(update, deletionUpdate('visibilityV2', `flags.${MODULE_ID}`));
           tokenChanged = true;
         }
 
         if (currentFlags.detection) {
-          update[`flags.${MODULE_ID}.-=detection`] = null;
+          Object.assign(update, deletionUpdate('detection', `flags.${MODULE_ID}`));
           tokenChanged = true;
         }
 

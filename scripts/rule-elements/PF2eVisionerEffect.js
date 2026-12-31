@@ -1,3 +1,4 @@
+import { deletionUpdate } from '../utils/forced-deletion.js';
 import { scheduleCanvasPerceptionUpdate } from '../helpers/perception-refresh.js';
 import { getLogger } from '../utils/logger.js';
 import { ActionQualifier } from './operations/ActionQualifier.js';
@@ -337,7 +338,7 @@ export function createPF2eVisionerEffectRuleElement(baseRuleElementClass, fields
 
         const flagRegistry = token.document.getFlag('pf2e-visioner', 'ruleElementRegistry') || {};
         if (flagRegistry[registryKey]) {
-          updates[`flags.pf2e-visioner.ruleElementRegistry.-=${registryKey}`] = null;
+          Object.assign(updates, deletionUpdate(registryKey, 'flags.pf2e-visioner.ruleElementRegistry'));
           log.debug(() => ({
             msg: 'onDelete: adding registry removal',
             tokenId: token.id,
@@ -415,7 +416,7 @@ export function createPF2eVisionerEffectRuleElement(baseRuleElementClass, fields
 
             if (filteredSources.length !== data.sources.length) {
               if (filteredSources.length === 0) {
-                updates[`flags.pf2e-visioner.stateSource.${category}.-=${key}`] = null;
+                Object.assign(updates, deletionUpdate(key, `flags.pf2e-visioner.stateSource.${category}`));
                 log.debug(() => ({
                   msg: 'collectStateSourceCleanup: removing entire observer entry',
                   category,
@@ -462,7 +463,7 @@ export function createPF2eVisionerEffectRuleElement(baseRuleElementClass, fields
 
       switch (operation.type) {
         case 'ignoreVisibilitySources':
-          updates[`flags.pf2e-visioner.ignoredVisibilitySources.-=${this.ruleElementId}`] = null;
+          Object.assign(updates, deletionUpdate(this.ruleElementId, 'flags.pf2e-visioner.ignoredVisibilitySources'));
           break;
         case 'modifySenses':
           if (registeredFlags.includes('originalSenses')) {

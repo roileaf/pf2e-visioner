@@ -1,6 +1,7 @@
 import '../../../setup.js';
 import { MODULE_ID } from '../../../../scripts/constants.js';
 import { DEFAULT_SETTINGS } from '../../../../scripts/constants.js';
+import { isForcedDeletion } from '../../../../scripts/utils/forced-deletion.js';
 import {
   adjustSlowDoor,
   findSlowDoorControl,
@@ -21,7 +22,7 @@ function makeDoor(overrides = {}) {
       if (changes.c) doc.c = changes.c;
       if ('ds' in changes) doc.ds = changes.ds;
       if (`flags.${MODULE_ID}.slowDoor` in changes) saved = changes[`flags.${MODULE_ID}.slowDoor`];
-      if (`flags.${MODULE_ID}.-=slowDoor` in changes) saved = undefined;
+      if (isForcedDeletion(saved) || `flags.${MODULE_ID}.-=slowDoor` in changes) saved = undefined;
     }),
     ...overrides,
   };

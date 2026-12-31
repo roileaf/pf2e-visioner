@@ -2,6 +2,7 @@
  * Visibility map store and helpers
  */
 
+import { isForcedDeletion } from '../utils/forced-deletion.js';
 import { MODULE_ID } from '../constants.js';
 import { releaseDetectionFilterPrimaryMesh, suppressDetectionFilterMesh } from '../services/Detection/detection-filter-mesh-suppression.js';
 import { getNativeVisibilityReplacement } from '../chat/services/feats/native-visibility-replacement.js';
@@ -40,7 +41,6 @@ import {
   getRawPerceptionProfileEntry,
   getRawPerceptionProfileMap,
   isDefaultPerceptionProfile as isDefaultProfile,
-  isForcedDeletionValue,
   normalizePerceptionProfileMap,
   rememberPendingPerceptionProfileWrite,
   setPerceptionProfileFlag,
@@ -143,7 +143,7 @@ export function normalizeVisibilityMap(map = {}, options = {}) {
     if (id.startsWith?.('-=')) continue;
     if (!state) continue;
     if (state === 'observed' && options.includeObserved !== true) continue;
-    if (isForcedDeletionValue(state)) continue;
+    if (isForcedDeletion(state)) continue;
     normalized[id] = state;
   }
 

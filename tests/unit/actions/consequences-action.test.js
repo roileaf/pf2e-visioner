@@ -256,7 +256,7 @@ describe('Attack Consequences Action Comprehensive Tests', () => {
         expect(global.canvas.scene.updateEmbeddedDocuments).toHaveBeenCalledWith('Token', [
           {
             _id: observer.document.id,
-            'flags.pf2e-visioner.-=visibilityV2': null,
+            'flags.pf2e-visioner.visibilityV2': foundry.data.operators.ForcedDeletion,
           },
         ]);
       } finally {

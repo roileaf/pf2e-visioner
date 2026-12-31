@@ -166,7 +166,9 @@ async function restoreSessions(record) {
   try { if (record.player.manualRollPermission) await gm.page.evaluate(async ({ world, userId, saved }) => {
     if (!game.user.isGM || game.world.id !== world) throw Error('QA GM required to restore permission');
     const user = game.users.get(userId);
-    await user.update(saved.existed ? { 'permissions.MANUAL_ROLLS': saved.value } : { 'permissions.-=MANUAL_ROLLS': null });
+    const ForcedDeletion = foundry.data?.operators?.ForcedDeletion;
+    const removal = ForcedDeletion ? { 'permissions.MANUAL_ROLLS': new ForcedDeletion() } : { 'permissions.-=MANUAL_ROLLS': null };
+    await user.update(saved.existed ? { 'permissions.MANUAL_ROLLS': saved.value } : removal);
     if (Object.hasOwn(user._source.permissions, 'MANUAL_ROLLS') !== saved.existed ||
       (saved.existed && user._source.permissions.MANUAL_ROLLS !== saved.value)) throw Error('Manual roll permission restoration failed');
   }, { world: record.world, userId: record.player.user, saved: record.player.manualRollPermission });

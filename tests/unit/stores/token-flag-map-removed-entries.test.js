@@ -6,7 +6,7 @@ import {
 function mergeLikeFoundry(stored, update) {
   const next = { ...stored };
   for (const [key, value] of Object.entries(update)) {
-    if (key.startsWith('-=')) delete next[key.slice(2)];
+    if (value === foundry.data.operators.ForcedDeletion) delete next[key];
     else next[key] = value;
   }
   return next;

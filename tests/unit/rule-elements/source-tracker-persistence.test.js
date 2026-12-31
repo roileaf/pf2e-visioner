@@ -5,7 +5,7 @@ const clone = value => JSON.parse(JSON.stringify(value));
 // Foundry flag updates merge objects; omitting a key does not delete stored data.
 function mergeStored(target, update) {
   for (const [key, value] of Object.entries(update)) {
-    if (key.startsWith('-=')) delete target[key.slice(2)];
+    if (value === foundry.data.operators.ForcedDeletion) delete target[key];
     else if (value && typeof value === 'object' && !Array.isArray(value)) {
       target[key] ??= {};
       mergeStored(target[key], value);

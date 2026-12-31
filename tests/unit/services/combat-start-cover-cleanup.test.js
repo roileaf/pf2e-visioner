@@ -30,10 +30,7 @@ function makeToken(id, alliance) {
       // Foundry merges object flags; omitted keys are not deletions.
       flags[key] = { ...flags[key], ...value };
       for (const entry of Object.keys(flags[key])) {
-        if (entry.startsWith('-=')) {
-          delete flags[key][entry.slice(2)];
-          delete flags[key][entry];
-        }
+        if (flags[key][entry] === foundry.data.operators.ForcedDeletion) delete flags[key][entry];
       }
     },
     unsetFlag: async (_scope, key) => {

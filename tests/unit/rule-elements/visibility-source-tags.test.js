@@ -38,6 +38,6 @@ describe('visibility source immunity', () => {
     expect(token.document.unsetFlag).toHaveBeenCalledWith('pf2e-visioner', 'ignoredVisibilitySources');
     entries.new = { sourceTags: ['smoke'] };
     await removeIgnoredVisibilitySources(token, 'other');
-    expect(token.document.setFlag).toHaveBeenLastCalledWith('pf2e-visioner', 'ignoredVisibilitySources', { '-=other': null });
+    expect(token.document.setFlag).toHaveBeenLastCalledWith('pf2e-visioner', 'ignoredVisibilitySources', { other: foundry.data.operators.ForcedDeletion });
   });
 });

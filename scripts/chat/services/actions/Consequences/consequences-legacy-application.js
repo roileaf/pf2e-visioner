@@ -1,3 +1,4 @@
+import { deletionUpdate } from '../../../../utils/forced-deletion.js';
 import { MODULE_ID } from '../../../../constants.js';
 
 async function loadFilterOutcomesByEncounter(provided) {
@@ -95,7 +96,7 @@ async function persistConsequencesVisibilityMaps({
         else current[targetId] = toProfile(state);
       }
       const update = { _id: observer.document.id };
-      if (Object.keys(current).length === 0) update[`flags.${MODULE_ID}.-=visibilityV2`] = null;
+      if (Object.keys(current).length === 0) Object.assign(update, deletionUpdate('visibilityV2', `flags.${MODULE_ID}`));
       else update[`flags.${MODULE_ID}.visibilityV2`] = current;
       updates.push(update);
     }

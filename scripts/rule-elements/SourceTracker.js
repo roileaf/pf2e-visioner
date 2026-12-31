@@ -1,3 +1,5 @@
+import { deletionUpdate } from '../utils/forced-deletion.js';
+
 export class SourceTracker {
   static getVisibilityStateSources(token, observerId = null) {
     if (!token?.document) return [];
@@ -113,7 +115,7 @@ export class SourceTracker {
         update[key] ??= {};
         // Foundry merges flags. Explicit deletion prevents removed sources from
         // surviving on the server or other clients; never mutate getFlag data.
-        if (!sources.length) update[key]['-=' + id] = null;
+        if (!sources.length) Object.assign(update[key], deletionUpdate(id));
         else update[key][id] = { ...data, sources, state: this.getEffectiveState(sources, type) };
       }
     }

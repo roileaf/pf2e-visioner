@@ -1,3 +1,4 @@
+import { deletionUpdate } from '../utils/forced-deletion.js';
 import {
   CACHE_INVALIDATION_REASONS,
   invalidateCaches,
@@ -58,7 +59,7 @@ export function buildTokenFlagSetUpdate({ document, moduleId, flagKey, value } =
 function withRemovedEntryDeletions(currentMap, nextMap) {
   const value = { ...(nextMap || {}) };
   for (const key of Object.keys(currentMap || {})) {
-    if (!(key in value)) value[`-=${key}`] = null;
+    if (!(key in value)) Object.assign(value, deletionUpdate(key));
   }
   return value;
 }
@@ -72,16 +73,8 @@ function buildTokenFlagMapReplaceUpdate({ document, moduleId, flagKey, currentMa
   });
 }
 
-export function buildTokenFlagUnsetUpdate({
-  document,
-  moduleId,
-  flagKey,
-  forcedDeletion = null,
-} = {}) {
-  if (forcedDeletion) {
-    return { _id: document?.id, [`flags.${moduleId}.${flagKey}`]: forcedDeletion };
-  }
-  return { _id: document?.id, [`flags.${moduleId}.-=${flagKey}`]: null };
+export function buildTokenFlagUnsetUpdate({ document, moduleId, flagKey } = {}) {
+  return { _id: document?.id, ...deletionUpdate(flagKey, `flags.${moduleId}`) };
 }
 
 function omitDocumentId(update) {

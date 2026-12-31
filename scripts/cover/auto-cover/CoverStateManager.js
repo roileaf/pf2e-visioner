@@ -3,6 +3,7 @@
  * Manages token cover state flags, separating auto-cover from manual cover
  */
 
+import { deletionUpdate } from '../../utils/forced-deletion.js';
 import { MODULE_ID } from '../../constants.js';
 import { getCoverBonusByState } from '../../helpers/cover-helpers.js';
 import { getCoverLevelRollOptions, getProneRangedStandardCoverUpgradeRule } from '../batch.js';
@@ -97,7 +98,7 @@ export class CoverStateManager {
       await source.document.setFlag(
         CoverStateManager.FLAG_SCOPE,
         CoverStateManager.FLAG_KEY,
-        state === 'none' ? { [`-=${target.document.id}`]: null } : updatedMap,
+        state === 'none' ? deletionUpdate(target.document.id) : updatedMap,
       );
     }
 

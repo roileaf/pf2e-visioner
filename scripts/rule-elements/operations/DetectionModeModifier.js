@@ -1,3 +1,4 @@
+import { deletionUpdate } from '../../utils/forced-deletion.js';
 import { PredicateHelper } from '../PredicateHelper.js';
 
 export class DetectionModeModifier {
@@ -118,13 +119,14 @@ export class DetectionModeModifier {
         const currentPerception = token.document.getFlag('pf2e-visioner', 'originalPerception') || {};
 
         if (currentPerception[escapedRuleElementId]?.senses === undefined) {
-            await token.document.update({
-                [`flags.pf2e-visioner.originalPerception.-=${escapedRuleElementId}`]: null
-            });
+            await token.document.update(
+                deletionUpdate(escapedRuleElementId, 'flags.pf2e-visioner.originalPerception'),
+            );
         } else {
+            const path = `flags.pf2e-visioner.originalPerception.${escapedRuleElementId}`;
             await token.document.update({
-                [`flags.pf2e-visioner.originalPerception.${escapedRuleElementId}.-=detectionModes`]: null,
-                [`flags.pf2e-visioner.originalPerception.${escapedRuleElementId}.-=detectionModeModifications`]: null,
+                ...deletionUpdate('detectionModes', path),
+                ...deletionUpdate('detectionModeModifications', path),
             });
         }
         try {

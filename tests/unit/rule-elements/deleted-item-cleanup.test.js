@@ -148,7 +148,7 @@ describe('Deleted item rule-element cleanup', () => {
         'flags.pf2e-visioner.ruleElementOverride': null,
         'flags.pf2e-visioner.visibilityReplacement': null,
         'flags.pf2e-visioner.overrideCover': null,
-        'flags.pf2e-visioner.ruleElementRegistry.-=item-item-1': null,
+        'flags.pf2e-visioner.ruleElementRegistry.item-item-1': foundry.data.operators.ForcedDeletion,
       }),
     );
   });

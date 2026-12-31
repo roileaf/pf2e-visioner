@@ -1,3 +1,4 @@
+import { deletionUpdate } from '../utils/forced-deletion.js';
 import { MODULE_ID } from '../constants.js';
 import {
   VISIBILITY_V2_FLAG,
@@ -132,7 +133,7 @@ async function unsetLegacyVisibilityMap(tokenDocument) {
   }
 
   return tokenDocument?.update?.(
-    { [`flags.${MODULE_ID}.-=visibility`]: null },
+    deletionUpdate('visibility', `flags.${MODULE_ID}`),
     { diff: false, render: false },
   );
 }

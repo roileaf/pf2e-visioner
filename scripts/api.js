@@ -1,3 +1,4 @@
+import { deletionUpdate } from './utils/forced-deletion.js';
 import { getVisibilityOverrideFactor } from './rule-elements/visibility-override-factor.js';
 /**
  * Public API for PF2E Per-Token Visibility
@@ -56,29 +57,14 @@ import { isMinuteTimerActive } from './services/minute-timer.js';
 import { hidesHealthEstimate } from './integrations/pf2e-hud-health-status.js';
 import { takeCoverWithVisioner } from './integrations/pf2e-hud-take-cover.js';
 
-function getForcedDeletion() {
-  const ForcedDeletion = foundry?.data?.operators?.ForcedDeletion;
-  return typeof ForcedDeletion === 'function' ? new ForcedDeletion() : (ForcedDeletion ?? null);
-}
-
 function setFlagDeletion(update, flagKey) {
-  const forcedDeletion = getForcedDeletion();
-  if (forcedDeletion) {
-    update[`flags.${MODULE_ID}.${flagKey}`] = forcedDeletion;
-  } else {
-    const parts = flagKey.split('.');
-    const key = parts.pop();
-    update[[`flags.${MODULE_ID}`, ...parts, `-=${key}`].join('.')] = null;
-  }
+  const parts = flagKey.split('.');
+  const key = parts.pop();
+  Object.assign(update, deletionUpdate(key, [`flags.${MODULE_ID}`, ...parts].join('.')));
 }
 
 function setModuleFlagsDeletion(update) {
-  const forcedDeletion = getForcedDeletion();
-  if (forcedDeletion) {
-    update[`flags.${MODULE_ID}`] = forcedDeletion;
-  } else {
-    update[`flags.-=${MODULE_ID}`] = null;
-  }
+  Object.assign(update, deletionUpdate(MODULE_ID, 'flags'));
 }
 
 function getStateFromSources(sources) {

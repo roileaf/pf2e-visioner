@@ -1,3 +1,4 @@
+import { deletionUpdate } from '../utils/forced-deletion.js';
 import { MODULE_ID } from '../constants.js';
 
 export function normalizeVisibilitySourceTags(tags) {
@@ -31,5 +32,5 @@ export async function removeIgnoredVisibilitySources(token, sourceId) {
   const entries = token?.document?.getFlag?.(MODULE_ID, 'ignoredVisibilitySources') || {};
   if (!(sourceId in entries)) return;
   if (Object.keys(entries).length === 1) await token.document.unsetFlag(MODULE_ID, 'ignoredVisibilitySources');
-  else await token.document.setFlag(MODULE_ID, 'ignoredVisibilitySources', { [`-=${sourceId}`]: null });
+  else await token.document.setFlag(MODULE_ID, 'ignoredVisibilitySources', deletionUpdate(sourceId));
 }

@@ -1,3 +1,4 @@
+import { deletionUpdate } from '../../utils/forced-deletion.js';
 import { MODULE_ID } from '../../constants.js';
 import { playSlowDoorSound, stopDoorSoundTimelines } from './slow-door-sound.js';
 import { refreshPartialDoorIndicator, registerPartialDoorIndicator } from './partial-door-indicator.js';
@@ -201,7 +202,7 @@ export function registerSlowDoorInteraction({ getControl, requestStep, libWrappe
     enqueue(doc, async () => {
       const saved = doc.getFlag(MODULE_ID, FLAG);
       if (!saved) return;
-      const update = { [`flags.${MODULE_ID}.-=${FLAG}`]: null };
+      const update = deletionUpdate(FLAG, `flags.${MODULE_ID}`);
       if (!('c' in changes)) update.c = saved.closed;
       await doc.update(update, { visionerSlowDoor: true, sound: false, animate: false });
     }).catch((error) => { console.warn('[PF2E-Visioner] Slow door reset failed:', error); });

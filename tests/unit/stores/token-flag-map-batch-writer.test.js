@@ -171,7 +171,7 @@ describe('token flag map batch writer', () => {
     expect(scene.updateEmbeddedDocuments).toHaveBeenNthCalledWith(
       1,
       'Token',
-      [{ _id: 'observer', 'flags.pf2e-visioner.-=visibilityV2': null }],
+      [{ _id: 'observer', 'flags.pf2e-visioner.visibilityV2': foundry.data.operators.ForcedDeletion }],
       { diff: false, render: false },
     );
     expect(scene.updateEmbeddedDocuments).toHaveBeenNthCalledWith(

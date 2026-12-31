@@ -95,12 +95,12 @@ describe('combat-only AVS end cleanup', () => {
       [
         {
           _id: 'first',
-          [`flags.${MODULE_ID}.-=visibilityV2`]: null,
-          [`flags.${MODULE_ID}.-=detection`]: null,
+          [`flags.${MODULE_ID}.visibilityV2`]: foundry.data.operators.ForcedDeletion,
+          [`flags.${MODULE_ID}.detection`]: foundry.data.operators.ForcedDeletion,
         },
         {
           _id: 'second',
-          [`flags.${MODULE_ID}.-=detection`]: null,
+          [`flags.${MODULE_ID}.detection`]: foundry.data.operators.ForcedDeletion,
         },
       ],
       { diff: false, render: false },

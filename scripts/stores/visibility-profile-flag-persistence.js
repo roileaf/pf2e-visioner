@@ -1,3 +1,4 @@
+import { deletionUpdate, isForcedDeletion } from '../utils/forced-deletion.js';
 import { MODULE_ID } from '../constants.js';
 import { invalidateCaches } from '../utils/cache-invalidation.js';
 import {
@@ -20,24 +21,6 @@ const PENDING_PROFILE_WRITE_STORE_KEY = Symbol.for(
 const pendingPerceptionProfileWrites =
   (globalThis[PENDING_PROFILE_WRITE_STORE_KEY] ??= new Map());
 
-function getForcedDeletionOperator() {
-  return foundry?.data?.operators?.ForcedDeletion ?? null;
-}
-
-function createForcedDeletionValue() {
-  const ForcedDeletion = getForcedDeletionOperator();
-  if (!ForcedDeletion) return null;
-  return typeof ForcedDeletion === 'function' ? new ForcedDeletion() : ForcedDeletion;
-}
-
-export function isForcedDeletionValue(value) {
-  const ForcedDeletion = getForcedDeletionOperator();
-  return !!ForcedDeletion && (
-    value === ForcedDeletion ||
-    (typeof ForcedDeletion === 'function' && value instanceof ForcedDeletion)
-  );
-}
-
 export function isDefaultPerceptionProfile(profile) {
   const normalized = normalizePerceptionProfile(profile);
   return (
@@ -56,7 +39,7 @@ export function normalizePerceptionProfileMap(map = {}) {
     if (!id) continue;
     if (id.startsWith?.('-=')) continue;
     if (!profile) continue;
-    if (isForcedDeletionValue(profile)) continue;
+    if (isForcedDeletion(profile)) continue;
 
     const normalizedProfile = normalizePerceptionProfile(profile);
     if (isDefaultPerceptionProfile(normalizedProfile)) continue;
@@ -95,7 +78,7 @@ function readDocumentProfileEntry(token, targetId) {
   const profile = map?.[targetId];
 
   if (!profile) return null;
-  if (isForcedDeletionValue(profile)) return null;
+  if (isForcedDeletion(profile)) return null;
 
   return normalizePerceptionProfile(profile);
 }
@@ -167,7 +150,7 @@ export function getRawPerceptionProfileEntry(token, targetId) {
   return readDocumentProfileEntry(token, targetId);
 }
 
-async function unsetDocumentFlag(token, flagKey, forcedDeletion, options = {}) {
+async function unsetDocumentFlag(token, flagKey, options = {}) {
   const document = getTokenDocument(token);
   if (!document) return;
   const suppressRender = options?.suppressRender === true;
@@ -182,22 +165,13 @@ async function unsetDocumentFlag(token, flagKey, forcedDeletion, options = {}) {
       : undefined;
   }
 
-  const path = `flags.${MODULE_ID}.${flagKey}`;
-  if (forcedDeletion) {
-    return document.update({ [path]: forcedDeletion }, noRenderUpdateOptions());
-  }
-
-  return document.update({ [`flags.${MODULE_ID}.-=${flagKey}`]: null }, noRenderUpdateOptions());
+  return document.update(deletionUpdate(flagKey, `flags.${MODULE_ID}`), noRenderUpdateOptions());
 }
 
-function buildProfileMapPatch(nextProfiles = {}, removedTargetIds = [], forcedDeletion = null) {
+function buildProfileMapPatch(nextProfiles = {}, removedTargetIds = []) {
   const patch = { ...nextProfiles };
   for (const targetId of removedTargetIds) {
-    if (forcedDeletion) {
-      patch[targetId] = createForcedDeletionValue();
-    } else {
-      patch[`-=${targetId}`] = null;
-    }
+    Object.assign(patch, deletionUpdate(targetId));
   }
   return patch;
 }
@@ -226,14 +200,12 @@ export function buildPerceptionProfileFlagUpdatePasses(token, profileMap = {}) {
   const previousMap = readDocumentProfileMap(token);
   const nextProfiles = normalizePerceptionProfileMap(profileMap);
   const removedTargetIds = Object.keys(previousMap).filter((id) => !(id in nextProfiles));
-  const forcedDeletion = createForcedDeletionValue();
 
   if (Object.keys(nextProfiles).length === 0) {
     return [[buildTokenFlagUnsetUpdate({
       document,
       moduleId: MODULE_ID,
       flagKey: VISIBILITY_V2_FLAG,
-      forcedDeletion,
     })]];
   }
 
@@ -242,7 +214,7 @@ export function buildPerceptionProfileFlagUpdatePasses(token, profileMap = {}) {
       document,
       moduleId: MODULE_ID,
       flagKey: VISIBILITY_V2_FLAG,
-      value: buildProfileMapPatch(nextProfiles, removedTargetIds, forcedDeletion),
+      value: buildProfileMapPatch(nextProfiles, removedTargetIds),
     })]];
   }
 
@@ -261,13 +233,12 @@ export async function setPerceptionProfileFlag(token, profileMap, options = {}) 
   const previousMap = readDocumentProfileMap(token);
   const nextMap = normalizePerceptionProfileMap(profileMap);
   const removedTargetIds = Object.keys(previousMap).filter((id) => !(id in nextMap));
-  const forcedDeletion = createForcedDeletionValue();
 
   rememberPendingPerceptionProfileWrite(token, nextMap, { removedTargetIds });
   await waitForTokenDocumentUpdateSafe(token);
 
   if (Object.keys(nextMap).length === 0) {
-    const result = await unsetDocumentFlag(token, VISIBILITY_V2_FLAG, forcedDeletion, options);
+    const result = await unsetDocumentFlag(token, VISIBILITY_V2_FLAG, options);
     invalidateCaches('visibility-profile-flag-write', { tokenId: document?.id });
     return result;
   }
@@ -276,7 +247,7 @@ export async function setPerceptionProfileFlag(token, profileMap, options = {}) 
     const result = await setDocumentFlag(
       token,
       VISIBILITY_V2_FLAG,
-      buildProfileMapPatch(nextMap, removedTargetIds, forcedDeletion),
+      buildProfileMapPatch(nextMap, removedTargetIds),
       options,
     );
     invalidateCaches('visibility-profile-flag-write', { tokenId: document?.id });

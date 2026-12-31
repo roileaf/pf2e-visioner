@@ -1,3 +1,5 @@
+import { deletionUpdate } from '../utils/forced-deletion.js';
+
 export async function cleanupDeletedVisionerRuleElements(item, tokens, log = null) {
   if (!item || !Array.isArray(tokens) || tokens.length === 0) return;
 
@@ -150,7 +152,7 @@ export async function cleanupDeletedVisionerRuleElements(item, tokens, log = nul
     }
 
     if (flagRegistry[registryKey]) {
-      updates[`flags.pf2e-visioner.ruleElementRegistry.-=${registryKey}`] = null;
+      Object.assign(updates, deletionUpdate(registryKey, 'flags.pf2e-visioner.ruleElementRegistry'));
     }
 
     if (Object.keys(updates).length > 0) {
