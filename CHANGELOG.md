@@ -1,5 +1,24 @@
 # Changelog
 
+## [8.18.6] - 2027-01-01
+
+### Added
+
+- **Drop Hide Results in the Open** (world setting, off by default). When on, a Hide result is removed once a creature moves and the hidden creature has neither cover nor concealment from the observer. Sneaking creatures and Legendary Sneak are not affected. When off, the result stays until the GM changes it, as before. ([#318](https://github.com/roileaf/pf2e-visioner/issues/318))
+
+### Fixed
+
+- **Raised creatures lost past a wall's end.** A creature on a roof or in a tree could be undetected even though the player saw its token, when the wall between them had no height. Foundry's own sight now decides unless a wall on the line has a height that matters. ([#310](https://github.com/roileaf/pf2e-visioner/issues/310))
+- **Creatures more than 100 ft apart were not updated.** Automatic visibility now covers the whole scene. ([#311](https://github.com/roileaf/pf2e-visioner/issues/311))
+- **Two quick moves could stop automatic visibility for the whole scene.** ([#312](https://github.com/roileaf/pf2e-visioner/issues/312))
+- **Taking Cover kept a creature observed in the dark.** Cover no longer changes whether the creature can be seen. ([#313](https://github.com/roileaf/pf2e-visioner/issues/313))
+- **A walking torch now updates what everyone else sees** once its carrier stops. ([#314](https://github.com/roileaf/pf2e-visioner/issues/314))
+- **Seek in the dark** no longer makes the target observed for someone who can't see there. It stays hidden. ([#315](https://github.com/roileaf/pf2e-visioner/issues/315))
+- **Stealth initiative in full darkness** now counts as enough to hide, as cover and concealment do. ([#316](https://github.com/roileaf/pf2e-visioner/issues/316))
+- **Hidden from Create a Diversion now ends with the turn** of the creature that used it. ([#317](https://github.com/roileaf/pf2e-visioner/issues/317))
+- **Visibility could stay out of date after a move.** A change made just after a token moved or changed elevation, such as removing Deafened, could wait until something else happened on the scene.
+- **Detection range limits from rule elements were ignored for hearing.** PF2e set hearing again after Visioner had limited it, so a creature beyond the limit was still heard.
+
 ## [8.18.5] - 2026-12-31
 
 ### Fixed
