@@ -83,7 +83,7 @@ export class AvsInvalidationCoordinator {
       tokenPositionUpdated: (change) =>
         this.#handleTokenPositionUpdated(change.document, change.changeData),
       tokenMovementCompleted: (change) =>
-        this.#handleTokenMovementCompleted(change.document, change.changeData),
+        this.#handleTokenMovementCompleted(change.document, change.changeData, change.metadata),
       tokenMovementOverrideValidationRequired: (change) =>
         this.#handleTokenMovementOverrideValidationRequired(change.document),
       tokenMovementActionCacheInvalidated: () => this.#handleTokenMovementActionCacheInvalidated(),
@@ -499,8 +499,42 @@ export class AvsInvalidationCoordinator {
     return true;
   }
 
-  #handleTokenMovementCompleted(tokenDoc, movementChanges) {
-    return this.#movementInvalidation.handleTokenMovementCompleted(tokenDoc, movementChanges);
+  #handleTokenMovementCompleted(tokenDoc, movementChanges, metadata = {}) {
+    const handled = this.#movementInvalidation.handleTokenMovementCompleted(
+      tokenDoc,
+      movementChanges,
+    );
+    if (handled && metadata.lightCarrierPath) {
+      this.#recalculateAfterLightCarrierStopped(tokenDoc, metadata.lightCarrierPath);
+    }
+    return handled;
+  }
+
+  #recalculateAfterLightCarrierStopped(tokenDoc, path) {
+    this.#runAfterLightingRefresh(() => {
+      this.#clearAmbientLightingCaches();
+      if (path.includes(null) || !this.spatialAnalyzer?.getTokensInRange) {
+        this.visibilityState?.markAllTokensChangedImmediate?.();
+        return;
+      }
+      this.#recalculateTokenIds(this.#getTokenIdsLitAlongPath(tokenDoc, path));
+    });
+  }
+
+  #getTokenIdsLitAlongPath(tokenDoc, path) {
+    const gridSize = canvas.grid?.size || 1;
+    const gridDistance = canvas.scene?.grid?.distance || 5;
+    const tokenSize = Math.max(tokenDoc.width || 1, tokenDoc.height || 1);
+    const radius = this.#getTokenLightRadiusFeet(tokenDoc) + (tokenSize + 1) * gridDistance;
+    return path.flatMap(({ x, y }) => {
+      const center = {
+        x: x + (tokenDoc.width * gridSize) / 2,
+        y: y + (tokenDoc.height * gridSize) / 2,
+      };
+      return this.spatialAnalyzer
+        .getTokensInRange(center, radius, tokenDoc.id)
+        .map((token) => token.document.id);
+    });
   }
 
   #handleTokenPositionUpdated(tokenDoc, movementChanges) {

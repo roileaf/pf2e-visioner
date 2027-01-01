@@ -265,6 +265,49 @@ async function determineSenseResult(actionData, subject, deps) {
   }
 }
 
+async function loadLightingCalculator(deps) {
+  if (Object.prototype.hasOwnProperty.call(deps, 'lightingCalculator')) {
+    return deps.lightingCalculator;
+  }
+
+  const { LightingCalculator } = await import(
+    '../../../../visibility/auto-visibility/LightingCalculator.js'
+  );
+  return LightingCalculator.getInstance();
+}
+
+const DARKNESS_PIERCING_SENSES = new Set([
+  'darkvision',
+  'greater-darkvision',
+  'infrared-vision',
+  'see-all',
+]);
+
+function canSeeInDarkness(visionCapabilities) {
+  return !!(
+    visionCapabilities?.hasDarkvision ||
+    visionCapabilities?.hasGreaterDarkvision ||
+    visionCapabilities?.sensingSummary?.precise?.some(
+      (sense) => DARKNESS_PIERCING_SENSES.has(sense.type) && sense.range > 0,
+    )
+  );
+}
+
+async function isVisionBlockedByDarkness(visionCapabilities, subject, deps) {
+  if (canSeeInDarkness(visionCapabilities)) return false;
+
+  try {
+    const lightingCalculator = await loadLightingCalculator(deps);
+    const position = subject.center && {
+      ...subject.center,
+      elevation: subject.document?.elevation ?? 0,
+    };
+    return lightingCalculator?.getLightLevelAt(position, subject)?.level === 'darkness';
+  } catch {
+    return false;
+  }
+}
+
 async function enforcePreciseSenseObservedLimit(actionData, subject, newVisibility, deps) {
   if (subject?._isWall || newVisibility !== 'observed') return newVisibility;
 
@@ -275,15 +318,18 @@ async function enforcePreciseSenseObservedLimit(actionData, subject, newVisibili
     const observerToken = getObserverToken(actionData);
     const visCaps = visionAnalyzer.getVisionCapabilities(observerToken);
     const hasLoS = visionAnalyzer.hasLineOfSight?.(observerToken, subject, true) ?? true;
-    const hasVisualPrecise = !!(visCaps?.hasVision && !visCaps?.isBlinded && hasLoS);
+    const hasVisualPrecise =
+      !!(visCaps?.hasVision && !visCaps?.isBlinded && hasLoS) &&
+      !(await isVisionBlockedByDarkness(visCaps, subject, deps));
     const hasNonVisualPrecise = visionAnalyzer.hasPreciseNonVisualInRange(observerToken, subject);
     const sensingSummaryForOutcome =
       visionAnalyzer.getVisionCapabilities(observerToken).sensingSummary;
+    const targetDistance = visionAnalyzer.distanceFeet?.(observerToken, subject);
     const hasPreciseNonVisualFromSummary = sensingSummaryForOutcome.precise?.some((sense) => {
       const type = String(sense.type || '').toLowerCase();
       const isVisual =
         type === 'vision' || type === 'sight' || type.includes('vision') || type.includes('sight');
-      return !isVisual && sense.range > 0;
+      return !isVisual && sense.range > 0 && !(targetDistance > sense.range);
     });
 
     return hasVisualPrecise || hasNonVisualPrecise || hasPreciseNonVisualFromSummary

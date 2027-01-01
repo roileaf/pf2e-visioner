@@ -5,6 +5,7 @@ import { FeatsHandler } from '../../../chat/services/FeatsHandler.js';
 import { LastValidationRequest } from '../utils/LastValidationRequest.js';
 import { OverrideValidityCache } from '../utils/OverrideValidityCache.js';
 import { isMinuteTimerActive } from '../../../services/minute-timer.js';
+import { getCoverBetween } from '../../../stores/cover-map.js';
 
 let visibilityCalculatorModulePromise = null;
 let coverDetectorModulePromise = null;
@@ -91,6 +92,39 @@ function canReleaseVisibilityOverrideToAvs(override = {}) {
 
 function shouldSuppressTakeCoverCoverChange(override = {}, targetId = null, movedTokenId = null) {
   return targetId === movedTokenId && isTakeCoverTrackingOverride(override);
+}
+
+function isHideDroppedWithoutCover() {
+  try {
+    return game.settings.get(MODULE_ID, 'avsDropHideWithoutCover') === true;
+  } catch {
+    return false;
+  }
+}
+
+function hasHidingCover(cover) {
+  return cover === 'standard' || cover === 'greater';
+}
+
+function isHideLeftInTheOpen(override, { currentVisibility, currentCover }) {
+  const { observer, target } = override;
+  return (
+    override.source === 'hide_action' &&
+    STEALTH_OVERRIDE_STATES.has(override.state) &&
+    currentVisibility === 'observed' &&
+    !hasHidingCover(currentCover) &&
+    !(observer?.document && hasHidingCover(getCoverBetween(observer, target))) &&
+    !target?.document?.getFlag?.(MODULE_ID, 'sneak-active') &&
+    !targetIgnoresStealthPositionValidation(target, override)
+  );
+}
+
+async function dropHideLeftInTheOpen(override, checkResult) {
+  if (!isHideDroppedWithoutCover() || !isHideLeftInTheOpen(override, checkResult)) return false;
+  const { default: AvsOverrideManager } = await import(
+    '../../../chat/services/infra/AvsOverrideManager.js'
+  );
+  return AvsOverrideManager.removeOverride(override.observerId, override.targetId);
 }
 
 function loadVisibilityCalculatorModule() {
@@ -542,7 +576,7 @@ export class OverrideValidationManager {
         override,
         validationOptions,
       );
-      if (checkResult) {
+      if (checkResult && !(await dropHideLeftInTheOpen(override, checkResult))) {
         const entry = {
           observerId,
           targetId,

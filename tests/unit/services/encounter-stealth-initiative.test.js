@@ -516,6 +516,47 @@ describe('EncounterStealthInitiativeService', () => {
     });
   });
 
+  test('full darkness qualifies the stealther for unnoticed without cover', async () => {
+    setSetting(true);
+    observerLow.actor.system.perception.dc = 14;
+    mockGetVisibilityBetween.mockReturnValue('hidden');
+    const { encounterStealthInitiativeService } = await importService();
+    const combat = makeCombat([
+      makeCombatant('low', observerLow, 10),
+      makeCombatant('stealth', stealther, 25, 'stealth'),
+    ], { id: 'darkness-combat' });
+
+    await encounterStealthInitiativeService.applyEncounterStartVisibility(combat);
+
+    const changesByTarget = mockSetPairOverrides.mock.calls[0][1];
+    expect(changesByTarget.get(stealther.id)).toMatchObject({
+      state: 'unnoticed',
+      detectionState: 'undetected',
+      awarenessState: 'unnoticed',
+    });
+  });
+
+  test('a prior Hide result alone does not qualify the stealther', async () => {
+    setSetting(true);
+    observerLow.actor.system.perception.dc = 14;
+    mockGetVisibilityBetween.mockReturnValue('hidden');
+    stealther.document.flags['pf2e-visioner'][`avs-override-from-${observerLow.id}`] = {
+      state: 'hidden',
+      source: 'hide_action',
+      hasConcealment: false,
+    };
+    const { encounterStealthInitiativeService } = await importService();
+    const combat = makeCombat([
+      makeCombatant('low', observerLow, 10),
+      makeCombatant('stealth', stealther, 25, 'stealth'),
+    ], { id: 'prior-hide-combat' });
+
+    await encounterStealthInitiativeService.applyEncounterStartVisibility(combat);
+
+    const changesByTarget = mockSetPairOverrides.mock.calls[0][1];
+    expect(changesByTarget.get(stealther.id)).toMatchObject({ state: 'observed' });
+  });
+
   test('failed Perception DC by more than 10 creates observed', async () => {
     setSetting(true);
     observerLow.actor.system.perception.dc = 31;

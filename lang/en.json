@@ -859,6 +859,10 @@
         "name": "Validate AVS Overrides on Turn Change",
         "hint": "When enabled, the system will check all AVS overrides at the start of each turn and display a validation indicator if any overrides are active. This helps ensure overrides remain accurate as combat progresses."
       },
+      "AVS_DROP_HIDE_WITHOUT_COVER": {
+        "name": "Drop Hide Results in the Open",
+        "hint": "When enabled, a Hide result is removed automatically once a creature moves and the hidden creature has neither cover nor concealment from the observer. Sneaking creatures and Legendary Sneak are not affected. When disabled, the result stays until the GM changes it."
+      },
       "AVS_SKIP_TIMED_OVERRIDE_VALIDATION": {
         "name": "Skip Timed Override Validation",
         "hint": "When enabled, overrides with active timers are excluded from round-change validation checks. This prevents round-change prompts for temporary overrides that haven't expired yet. Note: Movement validation always skips timed overrides regardless of this setting."

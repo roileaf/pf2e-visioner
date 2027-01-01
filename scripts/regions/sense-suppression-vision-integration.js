@@ -175,7 +175,7 @@ function refreshPreparedVisionSources() {
 
   for (const token of tokens) {
     try {
-      token.document?._prepareDetectionModes?.();
+      token.document?.reset?.();
       token.initializeVisionSource?.();
     } catch {
       // Keep other token sources refreshing if one document is incomplete.
@@ -228,7 +228,7 @@ export function registerSenseSuppressionVisionIntegration({
   try {
     libWrapperAdapter.register(
       MODULE_ID,
-      'CONFIG.Token.documentClass.prototype._prepareDetectionModes',
+      'CONFIG.Token.documentClass.prototype.prepareData',
       createSenseSuppressionDetectionModesWrapper(),
       'WRAPPER',
     );

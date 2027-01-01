@@ -29,6 +29,7 @@ import { getTokenVerticalSpanFt } from '../../helpers/size-elevation-utils.js';
 import { doesWallSenseBlockFromPoint } from '../../helpers/wall-sense-utils.js';
 import {
   doesWallBlockAtElevation,
+  getWallElevationBounds,
   doesWallBlockLineOfSight,
 } from '../../helpers/wall-height-utils.js';
 import { LevelsIntegration } from '../../services/LevelsIntegration.js';
@@ -536,13 +537,16 @@ export class VisionAnalyzer {
           // If observer and target share a vertical band, this is a 2D grazing-corner false
           // negative (Visioner's rays clip a wall endpoint that Foundry's sweep sees past) —
           // trust Foundry's polygon, which is what actually renders. Keep the geometric block
-          // only when elevation separates them, so wall-height rules still apply.
+          // only when elevation separates them and a wall on the line has a height.
           const verticalOverlap =
             !hybridObserverSpan ||
             !hybridTargetSpan ||
             (hybridObserverSpan.bottom <= hybridTargetSpan.top &&
               hybridTargetSpan.bottom <= hybridObserverSpan.top);
-          if (verticalOverlap && foundryPointVisible !== false) {
+          const heightRulesApply =
+            !verticalOverlap &&
+            this.#hasHeightLimitedWallOnRays(observerCenter, targetPoints, cachedWalls);
+          if (!heightRulesApply && foundryPointVisible !== false) {
             return true;
           }
           return geometricResult;
@@ -1082,6 +1086,16 @@ export class VisionAnalyzer {
     } catch {}
 
     return false;
+  }
+
+  #hasHeightLimitedWallOnRays(fromPoint, targetPoints, walls) {
+    return targetPoints.some((targetPoint) =>
+      this.#getRayCandidateWalls(walls, fromPoint, targetPoint).some(
+        (wall) =>
+          !!getWallElevationBounds(wall.document) &&
+          this.#rayIntersectsWallSegment(fromPoint, targetPoint, wall.document.c),
+      ),
+    );
   }
 
   #rayIntersectsWallSegment(fromPoint, toPoint, wallCoords) {

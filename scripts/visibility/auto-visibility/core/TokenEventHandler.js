@@ -105,6 +105,8 @@ export class TokenEventHandler {
     });
     this._deferredAnimatedMoves = new Map();
     this._recentlyHandledAnimatedMoves = new Map();
+    this._latestMovementDestinations = new Map();
+    this._lightCarrierPaths = new Map();
     this._draggingUpdateFallbackTimers = new Map();
     this._recentAnimationSkipMs = 1000;
     this._draggingUpdateFallbackMs = 1500;
@@ -143,6 +145,8 @@ export class TokenEventHandler {
       x: finalX,
       y: finalY,
     };
+    this._latestMovementDestinations.set(tokenId, movementChanges);
+    this._recordLightCarrierPath(tokenDoc, updateData.origin, movementChanges);
 
     if (this._wasAnimatedMoveHandledRecently(tokenId, movementChanges)) {
       return;
@@ -160,6 +164,7 @@ export class TokenEventHandler {
         );
 
         if (
+          this._isMovementSuperseded(tokenId, movementChanges) ||
           this._wasAnimatedMoveHandledRecently(tokenId, movementChanges) ||
           this._isAnimatedMoveDeferred(tokenId, movementChanges)
         ) {
@@ -181,6 +186,24 @@ export class TokenEventHandler {
   _sameMovementDestination(left, right) {
     if (!left || !right) return false;
     return left.x === right.x && left.y === right.y;
+  }
+
+  _isMovementSuperseded(tokenId, movementChanges) {
+    const latest = this._latestMovementDestinations.get(tokenId);
+    return !!latest && !this._sameMovementDestination(latest, movementChanges);
+  }
+
+  _recordLightCarrierPath(tokenDoc, origin, destination) {
+    if (!this._tokenEmitsLight(tokenDoc, {})) return;
+    const path = this._lightCarrierPaths.get(tokenDoc.id) ?? [];
+    path.push(origin ? { x: origin.x, y: origin.y } : null, destination);
+    this._lightCarrierPaths.set(tokenDoc.id, path);
+  }
+
+  _takeLightCarrierPath(tokenId) {
+    const path = this._lightCarrierPaths.get(tokenId);
+    this._lightCarrierPaths.delete(tokenId);
+    return path ? { lightCarrierPath: path } : {};
   }
 
   _wasAnimatedMoveHandledRecently(tokenId, movementChanges = null) {
@@ -240,6 +263,7 @@ export class TokenEventHandler {
 
     const timeoutId = setTimeout(async () => {
       this._draggingUpdateFallbackTimers.delete(tokenId);
+      if (this._isMovementSuperseded(tokenId, movementChanges)) return;
       if (this._wasAnimatedMoveHandledRecently(tokenId, movementChanges)) return;
       if (this._isAnimatedMoveDeferred(tokenId, movementChanges)) return;
 
@@ -266,7 +290,12 @@ export class TokenEventHandler {
 
     await this._reapplyRuleElementsAfterMovement(tokenDoc);
 
-    this.invalidation.invalidate(tokenMovementCompleted(tokenDoc, movementChanges, context));
+    this.invalidation.invalidate(
+      tokenMovementCompleted(tokenDoc, movementChanges, {
+        ...context,
+        ...this._takeLightCarrierPath(tokenDoc.id),
+      }),
+    );
   }
 
   async _reapplyRuleElementsAfterMovement(tokenDoc) {
@@ -355,6 +384,10 @@ export class TokenEventHandler {
       try {
         setLastMovedTokenId(tokenDoc.id);
       } catch { }
+      this._latestMovementDestinations.set(tokenDoc.id, {
+        x: changes.x ?? tokenDoc.x,
+        y: changes.y ?? tokenDoc.y,
+      });
 
       const token = tokenDoc.object;
 

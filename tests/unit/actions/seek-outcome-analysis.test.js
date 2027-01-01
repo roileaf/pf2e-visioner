@@ -297,4 +297,80 @@ describe('seek outcome analysis', () => {
       changed: true,
     });
   });
+  describe('visual Seek and light', () => {
+    async function seekByVision({ level, capabilities = {} }) {
+      return analyzeSeekOutcome(
+        makeActionData(),
+        { id: 'target', center: { x: 250, y: 250 }, actor: { type: 'npc' } },
+        baseDeps({
+          lightingCalculator: { getLightLevelAt: jest.fn(() => ({ level })) },
+          createSeekDialogAdapter: jest.fn(() => ({
+            determineSenseUsed: jest.fn(async () => ({
+              canDetect: true,
+              precision: 'precise',
+              senseType: 'vision',
+              range: Infinity,
+            })),
+          })),
+          visionAnalyzer: {
+            getVisionCapabilities: jest.fn(() => ({
+              hasVision: true,
+              isBlinded: false,
+              sensingSummary: { precise: [{ type: 'vision', range: Infinity }] },
+              ...capabilities,
+            })),
+            hasLineOfSight: jest.fn(() => true),
+            hasPreciseNonVisualInRange: jest.fn(() => false),
+          },
+        }),
+      );
+    }
+
+    test('darkness caps a seeker without darkvision at hidden', async () => {
+      expect(await seekByVision({ level: 'darkness' })).toMatchObject({
+        newVisibility: 'hidden',
+        changed: false,
+      });
+    });
+
+    test.each([
+      ['darkvision', { hasDarkvision: true }],
+      ['greater darkvision', { hasGreaterDarkvision: true }],
+      ['infrared vision', { sensingSummary: { precise: [{ type: 'infrared-vision', range: 60 }] } }],
+    ])('darkness does not cap a seeker with %s', async (_name, capabilities) => {
+      expect(await seekByVision({ level: 'darkness', capabilities })).toMatchObject({
+        newVisibility: 'observed',
+      });
+    });
+
+    test('dim light does not cap normal vision', async () => {
+      expect(await seekByVision({ level: 'dim' })).toMatchObject({ newVisibility: 'observed' });
+    });
+  });
+
+  test.each([
+    [30, 'observed'],
+    [60, 'hidden'],
+  ])('a precise 30 ft sense at %s ft gives %s', async (distance, expected) => {
+    const visionAnalyzer = {
+      getVisionCapabilities: () => ({
+        hasVision: false,
+        sensingSummary: { precise: [{ type: 'echolocation', range: 30 }] },
+      }),
+      hasLineOfSight: () => true,
+      hasPreciseNonVisualInRange: () => false,
+      distanceFeet: () => distance,
+    };
+    const result = await analyzeSeekOutcome(
+      makeActionData(),
+      { id: 'target', actor: { type: 'character' } },
+      baseDeps({
+        createSeekDialogAdapter: () => ({
+          determineSenseUsed: async () => ({ canDetect: true, precision: 'imprecise', senseType: 'hearing' }),
+        }),
+        visionAnalyzer,
+      }),
+    );
+    expect(result.newVisibility).toBe(expected);
+  });
 });

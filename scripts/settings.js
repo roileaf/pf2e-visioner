@@ -122,6 +122,7 @@ const SETTINGS_GROUPS = {
         'disableLineOfSightCalculation',
         'avsOverrideValidationOnTurnChange',
         'avsSkipTimedOverrideValidation',
+        'avsDropHideWithoutCover',
       ],
     },
   ],

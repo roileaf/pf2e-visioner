@@ -118,6 +118,8 @@ export async function dragWithWaypoint(c, { subject, waypoint, to }) {
     }, tokenId);
     c.equal(explicitWaypoints, 1, `${subject}-f-waypoint-recorded`);
     await page.mouse.move(points.to.x, points.to.y, { steps: 18 });
+    await page.waitForTimeout(100);
+    await page.mouse.move(points.to.x + 1, points.to.y);
   } finally {
     await page.mouse.up();
   }

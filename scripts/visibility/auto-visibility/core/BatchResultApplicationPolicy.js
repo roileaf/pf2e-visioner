@@ -18,7 +18,11 @@ function shouldApplyUpdate({ update, moduleId, overrideMatchesVisibility } = {})
     if (observerId && targetDocument?.getFlag) {
       const flagKey = `avs-override-from-${observerId}`;
       const overrideData = targetDocument.getFlag(moduleId, flagKey);
-      if (overrideData && !overrideMatchesVisibility(overrideData, update.visibility)) {
+      if (
+        overrideData &&
+        overrideData.coverOnly !== true &&
+        !overrideMatchesVisibility(overrideData, update.visibility)
+      ) {
         return false;
       }
     }

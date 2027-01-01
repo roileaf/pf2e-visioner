@@ -250,9 +250,42 @@ export class TimedOverrideManager {
       }
     }
 
+    expiredOverrides.push(...this._getDiversionsEndedWithTurn(combat));
+
     for (const expired of expiredOverrides) {
       await this._expireOverride(expired);
     }
+  }
+
+  static _getDiversionsEndedWithTurn(combat) {
+    const { previous, current } = combat;
+    const steppedBack =
+      previous?.round > current?.round ||
+      (previous?.round === current?.round && previous?.turn > current?.turn);
+    if (steppedBack) return [];
+    const tokenId = previous?.tokenId ?? this._getPreviousCombatant(combat)?.tokenId;
+    return tokenId ? this._getUntimedDiversions([tokenId]) : [];
+  }
+
+  static _getUntimedDiversions(tokenIds) {
+    return canvas.tokens.placeables
+      .filter((token) => tokenIds.includes(token.document.id))
+      .flatMap((token) =>
+        Object.entries(token.document.flags?.[MODULE_ID] || {})
+          .filter(
+            ([flagKey, flagData]) =>
+              flagKey.startsWith('avs-override-from-') &&
+              flagData?.source === 'diversion_action' &&
+              !flagData.timedOverride,
+          )
+          .map(([flagKey, flagData]) => ({
+            token,
+            flagKey,
+            flagData,
+            observerId: flagKey.replace('avs-override-from-', ''),
+            targetId: token.document.id,
+          })),
+      );
   }
 
   static _getPreviousCombatant(combat) {
@@ -331,8 +364,6 @@ export class TimedOverrideManager {
         '../chat/services/infra/AvsOverrideManager.js'
       );
 
-      await AvsOverrideManager.removeOverride(expired.observerId, expired.targetId);
-
       const observerToken = canvas.tokens?.get(expired.observerId);
       const targetToken = expired.token;
 
@@ -360,12 +391,14 @@ export class TimedOverrideManager {
             e,
           );
         }
-
-        try {
-          const { refreshLocalPerception } = await import('./socket.js');
-          refreshLocalPerception();
-        } catch { }
       }
+
+      await AvsOverrideManager.removeOverride(expired.observerId, expired.targetId);
+
+      try {
+        const { refreshLocalPerception } = await import('./socket.js');
+        refreshLocalPerception();
+      } catch { }
 
       try {
         const { updateTokenVisuals } = await import('./visual-effects.js');
@@ -387,6 +420,8 @@ export class TimedOverrideManager {
     if (!isPrimaryGM()) return;
     if (!canvas.tokens?.placeables) return;
 
+    const combatantTokenIds = Array.from(combat.combatants ?? [], ({ tokenId }) => tokenId);
+    const endedDiversions = this._getUntimedDiversions(combatantTokenIds);
     const allTokens = canvas.tokens.placeables;
     const roundBasedOverrides = [];
 
@@ -425,6 +460,10 @@ export class TimedOverrideManager {
       } catch (error) {
         console.warn('PF2E Visioner | Error converting round-based override to permanent:', error);
       }
+    }
+
+    for (const ended of endedDiversions) {
+      await this._expireOverride(ended);
     }
   }
 

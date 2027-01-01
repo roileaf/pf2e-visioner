@@ -9,7 +9,9 @@ function tokenUpdateIntent(reason, document, changeData, context = {}) {
 }
 
 export function tokenMovementCompleted(document, changeData, context = {}) {
-  return tokenUpdateIntent('token-movement-completed', document, changeData, context);
+  const intent = tokenUpdateIntent('token-movement-completed', document, changeData, context);
+  if (!context.lightCarrierPath) return intent;
+  return { ...intent, metadata: { lightCarrierPath: context.lightCarrierPath } };
 }
 
 export function tokenLightUpdated(document, changeData, context = {}) {

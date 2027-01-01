@@ -9,6 +9,7 @@ function hasOverrideVisibilityData(override) {
     return !!(
         override &&
         typeof override === 'object' &&
+        override.coverOnly !== true &&
         (typeof override.state === 'string' ||
             typeof override.detectionState === 'string' ||
             typeof override.hasConcealment === 'boolean')

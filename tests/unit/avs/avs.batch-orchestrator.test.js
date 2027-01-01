@@ -288,6 +288,33 @@ describe('BatchOrchestrator', () => {
     expect(batchProcessor.process).toHaveBeenCalledTimes(1);
   });
 
+  test('runs a batch deferred by pending movement once that movement ends', async () => {
+    jest.useFakeTimers();
+    let pendingMovement = true;
+    orchestrator._hasActivePendingTokenMovement = () => pendingMovement;
+
+    await orchestrator.processBatch(new Set(['A']));
+    await jest.advanceTimersByTimeAsync(600);
+    expect(batchProcessor.process).not.toHaveBeenCalled();
+
+    pendingMovement = false;
+    await jest.advanceTimersByTimeAsync(600);
+    expect(batchProcessor.process).toHaveBeenCalledTimes(1);
+  });
+
+  test('cancelling pending batches stops the retry after pending movement', async () => {
+    jest.useFakeTimers();
+    let pendingMovement = true;
+    orchestrator._hasActivePendingTokenMovement = () => pendingMovement;
+
+    await orchestrator.processBatch(new Set(['A']));
+    orchestrator.cancelPendingBatches();
+    pendingMovement = false;
+    await jest.advanceTimersByTimeAsync(1000);
+
+    expect(batchProcessor.process).not.toHaveBeenCalled();
+  });
+
   test('processBatch reports batch timestamps and stage timings', async () => {
     await orchestrator.processBatch(new Set(['A']));
 

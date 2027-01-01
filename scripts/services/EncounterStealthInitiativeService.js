@@ -547,7 +547,9 @@ export class EncounterStealthInitiativeService {
     let hasConcealment = false;
     if (observerToken && stealtherToken) {
       try {
-        hasConcealment = getVisibilityBetween(observerToken, stealtherToken) === 'concealed';
+        const visibility = getVisibilityBetween(observerToken, stealtherToken);
+        hasConcealment =
+          visibility === 'concealed' || (visibility === 'hidden' && !existingOverride);
       } catch {
         hasConcealment = false;
       }

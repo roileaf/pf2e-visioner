@@ -7,7 +7,7 @@ const ALLOWED = new Set([
   'hiddenWallsEnabled', 'computeCoverAtCombatStart', 'autoCover', 'seekUseTemplate',
   'seekTemplateSkipDialog', 'seekTemplateMaxPlacementDistance', 'limitSeekRangeInCombat',
   'limitSeekRangeOutOfCombat', 'customSeekDistance', 'customSeekDistanceOutOfCombat',
-  'avsOverrideValidationOnTurnChange', 'avsSkipTimedOverrideValidation',
+  'avsOverrideValidationOnTurnChange', 'avsSkipTimedOverrideValidation', 'avsDropHideWithoutCover',
   'autoCoverIgnoreAllies', 'autoCoverIgnoreUndetected', 'autoCoverIgnoreDead',
   'autoCoverIgnoreSmallerTokens', 'autoCoverIgnoreSameSizeTokens', 'autoCoverIgnoreLargerTokens',
   'autoCoverAllowProneBlockers', 'autoCoverTokenIntersectionMode', 'wallCoverAllowGreater',

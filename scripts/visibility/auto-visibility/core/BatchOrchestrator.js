@@ -188,6 +188,7 @@ export class BatchOrchestrator {
     // Movement detection to delay batch processing until movement stops
     this._isTokenMoving = false;
     this._movementStopTimer = null;
+    this._pendingMovementRetryTimer = null;
     this._movementStopDelayMs = 200; // Increased to allow canvas position to update after animation
     this._movingTokenIds = new Set();
     this._movingTokenAnimationStartedAt = new Map();
@@ -312,6 +313,8 @@ export class BatchOrchestrator {
     this._batchGeneration++;
     clearTimeout(this._coalesceTimer);
     clearTimeout(this._movementStopTimer);
+    clearTimeout(this._pendingMovementRetryTimer);
+    this._pendingMovementRetryTimer = null;
     this._coalesceTimer = null;
     this._movementStopTimer = null;
     this._pendingTokens.clear();
@@ -320,6 +323,14 @@ export class BatchOrchestrator {
     this._isTokenMoving = false;
     this._movingTokenIds.clear();
     this._movingTokenAnimationStartedAt.clear();
+  }
+
+  _scheduleRetryAfterPendingMovement() {
+    if (this._pendingMovementRetryTimer || !this._hasActivePendingTokenMovement()) return;
+    this._pendingMovementRetryTimer = setTimeout(() => {
+      this._pendingMovementRetryTimer = null;
+      if (this._pendingTokens.size > 0) this.enqueueTokens(new Set(this._pendingTokens));
+    }, this._movementStopDelayMs);
   }
 
   _flushMovementStop() {
@@ -569,6 +580,7 @@ export class BatchOrchestrator {
         movementRevision: this._movementRevision,
       }));
       // Tokens will be processed when movement completes via movement stop timer
+      this._scheduleRetryAfterPendingMovement();
       return;
     }
 

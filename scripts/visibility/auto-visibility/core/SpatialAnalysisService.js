@@ -495,8 +495,14 @@ export class SpatialAnalysisService {
         return maxDistance;
     }
 
+    #getSceneDiagonalFeet() {
+        const { width, height } = canvas.dimensions ?? {};
+        const diagonal = Math.hypot(Number(width) || 0, Number(height) || 0);
+        return diagonal / sceneDistanceToPixels(1);
+    }
+
     getMaxVisibilityDistance() {
-        return this.#calculateDynamicMaxDistance();
+        return Math.max(this.#calculateDynamicMaxDistance(), this.#getSceneDiagonalFeet());
     }
 
 }

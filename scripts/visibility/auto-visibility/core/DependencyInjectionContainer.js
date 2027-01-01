@@ -293,7 +293,6 @@ export class DependencyInjectionContainer {
       // Managers
       telemetryReporter,
       spatialAnalysisService,
-      maxVisibilityDistance: spatialAnalysisService?.getMaxVisibilityDistance?.(),
       overrideValidationManager,
       positionManager,
       exclusionManager,

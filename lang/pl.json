@@ -801,6 +801,10 @@
         "name": "Sprawdź poprawność nadpisania AVS przy zmianie tury",
         "hint": "Po włączeniu tej opcji system będzie sprawdzał wszystkie nadpisania AVS na początku każdej tury i wyświetlał wskaźnik walidacji, jeśli jakiekolwiek nadpisania są aktywne. Pomaga to zapewnić dokładność nadpisów w miarę postępu walki."
       },
+      "AVS_DROP_HIDE_WITHOUT_COVER": {
+        "name": "Usuwaj wyniki Ukrycia na otwartej przestrzeni",
+        "hint": "Po włączeniu tej opcji wynik Ukrycia jest automatycznie usuwany po ruchu, gdy ukryta istota nie ma już przed obserwatorem ani osłony, ani niewyraźności. Nie dotyczy to istot, które się skradają, ani atutu Legendary Sneak. Po wyłączeniu wynik pozostaje, dopóki MG go nie zmieni."
+      },
       "AVS_SKIP_TIMED_OVERRIDE_VALIDATION": {
         "name": "Pomiń sprawdzanie nadpisania czasowego",
         "hint": "Po włączeniu tej opcji nadpisania z aktywnymi licznikami czasu są one wykluczane z kontroli poprawności zmiany rundy. Zapobiega to wyświetlaniu monitów o zmianie rundy w przypadku tymczasowych nadpisania, które jeszcze nie wygasły. Uwaga: Kontrola poprawności ruchu zawsze pomija nadpisania czasowe, niezależnie od tego ustawienia."

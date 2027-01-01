@@ -127,3 +127,21 @@ describe('token movement pre-update service', () => {
     expect(clearEstablishedInvisibleStates).not.toHaveBeenCalled();
   });
 });
+
+describe('updates that keep the token in place', () => {
+  test('an elevation update carrying unchanged coordinates is not recorded as movement', () => {
+    const recordMovement = jest.fn(() => true);
+    const startDuringMoveSoundwaves = jest.fn();
+
+    handlePreUpdateTokenMovement(
+      { id: 'token-1', x: 100, y: 200 },
+      { x: 100, y: 200, elevation: 50 },
+      {},
+      'gm-user',
+      { setPendingTokenMovementPosition: recordMovement, startDuringMoveSoundwaves },
+    );
+
+    expect(recordMovement).not.toHaveBeenCalled();
+    expect(startDuringMoveSoundwaves).not.toHaveBeenCalled();
+  });
+});

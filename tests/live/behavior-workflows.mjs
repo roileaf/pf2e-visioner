@@ -211,7 +211,7 @@ export async function geometryCover(c, type) {
   c.equal(typeof allowGreater, 'boolean', 'Greater wall/tile cover configuration is available');
   for (const cover of ['lesser', 'standard', 'greater', 'none']) {
     await c.mutate('cover-config', { type });
-    const config = c.gm.locator(type === 'wall' ? '#pf2e-visioner-wall-quick' : '.application, .window-app')
+    const config = c.gm.locator(type === 'wall' ? '.pf2e-visioner-wall-quick' : '.application, .window-app')
       .filter({ has: c.gm.locator('[data-cover-override]') }).last();
     await config.waitFor();
     await config.locator(`[data-cover-override="${cover}"]`).click();

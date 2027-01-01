@@ -803,6 +803,16 @@ export const DEFAULT_SETTINGS = {
     default: true,
   },
 
+  avsDropHideWithoutCover: {
+    name: 'PF2E_VISIONER.SETTINGS.AVS_DROP_HIDE_WITHOUT_COVER.name',
+    hint: 'PF2E_VISIONER.SETTINGS.AVS_DROP_HIDE_WITHOUT_COVER.hint',
+    scope: 'world',
+    config: true,
+    restricted: true,
+    type: Boolean,
+    default: false,
+  },
+
   avsSkipTimedOverrideValidation: {
     name: 'PF2E_VISIONER.SETTINGS.AVS_SKIP_TIMED_OVERRIDE_VALIDATION.name',
     hint: 'PF2E_VISIONER.SETTINGS.AVS_SKIP_TIMED_OVERRIDE_VALIDATION.hint',

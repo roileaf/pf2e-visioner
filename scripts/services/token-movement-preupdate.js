@@ -5,6 +5,10 @@ function hasPositionChange(changes) {
   return !!changes && ('x' in changes || 'y' in changes);
 }
 
+function keepsCurrentPosition(tokenDoc, changes) {
+  return ['x', 'y'].every((axis) => !(axis in changes) || changes[axis] === tokenDoc?.[axis]);
+}
+
 function getDefaultControlledTokens() {
   return globalThis.canvas?.tokens?.controlled || [];
 }
@@ -89,6 +93,7 @@ export function handlePreUpdateTokenMovement(
   } = {},
 ) {
   if (!hasPositionChange(changes)) return undefined;
+  if (keepsCurrentPosition(tokenDoc, changes)) return undefined;
 
   if (
     shouldBlockWaitingSneakMovement(tokenDoc, changes, userId, {

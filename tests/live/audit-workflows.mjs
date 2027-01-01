@@ -32,11 +32,13 @@ export async function timerRealtime(c) {
   await inspect(c, { state: 'hidden', timerActive: true }, false, 'real-timer-started');
   await c.pause(true);
   try {
-    // Real elapsed time, longer than the timer: no fake clocks or expiration calls.
+    // Minute timers count game time, so real elapsed time must not expire them.
     await c.player.waitForTimeout(13000);
     await inspect(c, { state: 'hidden', timerActive: true }, undefined, 'pause-preserves-timer');
   } finally { await c.pause(false); }
-  await inspect(c, { state: 'observed', timerActive: false, pairOverride: false }, true, 'resumed-clock-expires');
+  await inspect(c, { state: 'hidden', timerActive: true }, false, 'real-time-preserves-timer');
+  await c.gm.evaluate(() => game.time.advance(12));
+  await inspect(c, { state: 'observed', timerActive: false, pairOverride: false }, true, 'game-time-expires');
 }
 
 export async function timerCombatEnd(c) {
