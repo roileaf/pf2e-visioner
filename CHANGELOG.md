@@ -1,5 +1,11 @@
 # Changelog
 
+## [8.18.8] - 2027-01-02
+
+### Fixed
+
+- **Sense markers sometimes stayed missing for players.** When a creature left the range of a sense such as thoughtsense and came back, its colored marker could fail to return on the player's screen while the GM still saw it. Players now get the marker back as soon as the visibility change reaches them.
+
 ## [8.18.7] - 2027-01-02
 
 ### Added
