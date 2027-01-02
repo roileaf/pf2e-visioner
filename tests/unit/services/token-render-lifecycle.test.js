@@ -5,6 +5,7 @@ import {
   handleTokenPreUpdate,
   handleTokenRefreshed,
   handleTokenUpdated,
+  resetRenderedTokenHighlightRefreshThrottle,
 } from '../../../scripts/services/token-render-lifecycle.js';
 
 describe('token render lifecycle service', () => {
@@ -33,6 +34,47 @@ describe('token render lifecycle service', () => {
       expect(targets[0].refresh).toHaveBeenCalled();
       expect(scheduleCanvasPerceptionUpdate).toHaveBeenCalledWith({ refreshVision: true });
     } finally { game.user = previousUser; }
+  });
+  test('restores presence markers when remote flags arrive while the rendered refresh is throttled', async () => {
+    const previousUser = game.user;
+    game.user = { isGM: false };
+    resetRenderedTokenHighlightRefreshThrottle();
+    const observer = { document: { id: 'observer' } };
+    let detection = null;
+    let markerDetection = null;
+    const refreshMarkers = jest.fn(async () => { markerDetection = detection; });
+    const renderedOptions = {
+      isRefreshTokenProcessingSuppressed: () => false,
+      isTokenDragOrMovementActive: () => false,
+      shouldRefreshRenderedTokenHighlights: () => true,
+      refreshSystemHiddenHighlightsForRenderedToken: refreshMarkers,
+    };
+    try {
+      await handleTokenRefreshed(observer, renderedOptions);
+      expect(markerDetection).toBeNull();
+
+      detection = 'thoughtsense';
+      await handleTokenUpdated(
+        observer.document,
+        { flags: { 'pf2e-visioner': { detection: { target: { sense: 'thoughtsense' } } } } },
+        {
+          getSceneTokens: () => [],
+          applyCurrentViewHardHide: jest.fn(),
+          scheduleCanvasPerceptionUpdate: jest.fn(),
+          removeSystemHiddenIndicatorsForObservedTargets: jest.fn(async () => {}),
+          refreshSystemHiddenHighlightsForControlledTokens: refreshMarkers,
+        },
+      );
+      expect(handleTokenRefreshed(observer, renderedOptions)).toEqual({
+        handled: false,
+        reason: 'throttled',
+      });
+
+      expect(markerDetection).toBe('thoughtsense');
+    } finally {
+      game.user = previousUser;
+      resetRenderedTokenHighlightRefreshThrottle();
+    }
   });
   test.each([true, false])('ignores unrelated module flags for GM=%s', async (isGM) => {
     const previousUser = game.user;

@@ -106,6 +106,7 @@ export async function handleTokenUpdated(
   {
     schedulePendingTokenMovementCompletion = defaultSchedulePendingTokenMovementCompletion,
     refreshSystemHiddenHighlightsForMovedToken = defaultRefreshSystemHiddenHighlightsForMovedToken,
+    refreshSystemHiddenHighlightsForControlledTokens = defaultRefreshSystemHiddenHighlightsForControlledTokens,
     hasActivePendingTokenMovement = defaultHasActivePendingTokenMovement,
     applyCurrentViewHardHide = defaultApplyCurrentViewHardHide,
     scheduleCanvasPerceptionUpdate = defaultScheduleCanvasPerceptionUpdate,
@@ -121,6 +122,7 @@ export async function handleTokenUpdated(
     if (!hasPositionChange(changes)) {
       if (globalThis.game?.user?.isGM === false && hasVisibilityFlagChange(changes)) {
         detectionFrameCache.clear();
+        await refreshSystemHiddenHighlightsForControlledTokens();
         // GM batch-complete hooks are local. Remote clients must also stop obsolete
         // presence animations before repainting newly observed targets.
         await removeSystemHiddenIndicatorsForObservedTargets();
