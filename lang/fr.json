@@ -82,6 +82,8 @@
       "magicsense_description": "(FR TODO) Vous sentez les auras magiques.",
       "electromagnetic_sense": "(FR TODO) Sens electromagnetique",
       "electromagnetic_sense_description": "(FR TODO) Vous detectez les phenomenes electriques et magnetiques a proximite.",
+      "temperature_sense": "Perception de la température",
+      "temperature_sense_description": "Vous détectez les créatures vivantes et les autres sources de chaleur à portée.",
       "motion_sense": "(FR TODO) Sens du mouvement",
       "motion_sense_description": "(FR TODO) Vous détectez les mouvements à proximité.",
       "spiritsense": "(FR TODO) Sens des esprits",
@@ -650,6 +652,10 @@
         "name": "(FR TODO) AVS Only Active in Combat",
         "hint": "(FR TODO) When enabled, the Auto-Visibility System will only be active during encounters and will only track visibility for tokens in the encounter. Visibility will be reset when combat ends."
       },
+      "AVS_DROP_HIDE_WITHOUT_COVER": {
+        "name": "Retirer les résultats de Se cacher à découvert",
+        "hint": "Si activé, un résultat de Se cacher est retiré automatiquement dès qu'une créature se déplace et que la créature cachée n'a ni abri ni camouflage par rapport à l'observateur. Les créatures en train d'Être furtif et le don Furtivité légendaire (Legendary Sneak) ne sont pas affectés. Si désactivé, le résultat reste jusqu'à ce que le MJ le modifie."
+      },
       "DISABLE_LINE_OF_SIGHT": {
         "name": "(FR TODO) Disable Line of Sight Calculations",
         "hint": "(FR TODO) Disable line-of-sight calculations for visibility. When enabled, visibility will be determined solely by distance and senses, ignoring walls and obstacles. Useful for performance optimization or specific game styles."
@@ -1004,6 +1010,8 @@
         "greaterMagicalDarkness": "(FR TODO) Greater Magical Darkness"
       },
       "REASONS": {
+        "NO_LINE_OF_SIGHT": "Pas de ligne de vue vers la cible (mur ou autre obstacle)",
+        "OBSERVER_NO_VISION": "L'observateur est dépourvu de vision",
         "OBSERVER_BLINDED": "(FR TODO) Observer is blinded (cannot use visual senses)",
         "OBSERVER_BLINDED_DEAFENED": "L'observateur est aveuglé et assourdi (il ne peut utiliser ni la vision ni l'ouïe)",
         "OBSERVER_DEAFENED_INVISIBLE": "(FR TODO) Observer is deafened (cannot hear invisible target)",

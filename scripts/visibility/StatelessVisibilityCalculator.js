@@ -11,6 +11,7 @@ import { LightingLevel, SenseType, VisibilityState, SPECIAL_SENSES } from '../co
 import { getLogger } from '../utils/logger.js';
 import { legacyVisibilityToProfile } from './perception-profile.js';
 import { canApparitionSenseDetect } from './apparition-sense.js';
+import { TEMPERATURE_SENSE, canTemperatureSenseDetect } from './temperature-sense.js';
 const log = getLogger('AVS/StatelessCalculator');
 
 const VISUAL_SENSE_TYPES = new Set([
@@ -47,9 +48,13 @@ export function isVisualSenseType(senseType) {
 // Additional advertised senses share their target eligibility with the sense catalog.
 const ADDITIONAL_NONVISUAL_SENSES = new Set([
   'bloodsense', 'magicsense', 'electromagnetic-sense', 'motion-sense', 'spiritsense', 'wavesense',
+  TEMPERATURE_SENSE,
 ]);
 
-function additionalSenseCanDetect(type, target) {
+function additionalSenseCanDetect(type, target, hasLineOfSight) {
+  if (type === TEMPERATURE_SENSE) {
+    return hasLineOfSight !== false && canTemperatureSenseDetect(target);
+  }
   const config = SPECIAL_SENSES[type];
   const traits = target.traits ?? [];
   if (traits.includes('construct')) return config.detectsConstructs;
@@ -554,7 +559,7 @@ function checkPreciseNonVisualSenses(
       continue;
     }
 
-    if (ADDITIONAL_NONVISUAL_SENSES.has(type) && !additionalSenseCanDetect(type, target)) continue;
+    if (ADDITIONAL_NONVISUAL_SENSES.has(type) && !additionalSenseCanDetect(type, target, hasLineOfSight)) continue;
 
     // Scent can cross visual obstructions, unless a wall explicitly blocks scent.
     if (type === SenseType.SCENT && scentBlocked) {
@@ -1007,7 +1012,7 @@ function checkImpreciseSenses(
 
   for (const [sense, data] of Object.entries(imprecise)) {
     const type = normalizeSenseType(sense);
-    if (!ADDITIONAL_NONVISUAL_SENSES.has(type) || !hasPositiveSenseRange(data) || !additionalSenseCanDetect(type, target)) continue;
+    if (!ADDITIONAL_NONVISUAL_SENSES.has(type) || !hasPositiveSenseRange(data) || !additionalSenseCanDetect(type, target, hasLineOfSight)) continue;
     workingSenses.push({
       priority: 3,
       state: VisibilityState.HIDDEN,

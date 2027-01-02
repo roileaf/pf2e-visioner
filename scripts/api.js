@@ -6,6 +6,7 @@ import { getVisibilityOverrideFactor } from './rule-elements/visibility-override
 
 import { MODULE_ID } from './constants.js';
 import { APPARITION_SENSE, canApparitionSenseDetect } from './visibility/apparition-sense.js';
+import { TEMPERATURE_SENSE } from './visibility/temperature-sense.js';
 import autoCoverSystem from './cover/auto-cover/AutoCoverSystem.js';
 import { COVER_ADJUSTMENT_MODES } from './cover/cover-adjustments.js';
 import { scheduleCanvasPerceptionUpdate } from './helpers/perception-refresh.js';
@@ -233,6 +234,24 @@ async function clearHoverIndicatorsAfterPurge() {
     hideAllVisibilityIndicators?.();
     hideAllCoverIndicators?.();
   } catch { }
+}
+
+function getSightUnavailableFactors({
+  state,
+  isBlinded,
+  hasVision,
+  throughDarkness,
+  visionAnalyzer,
+  observer,
+  target,
+}) {
+  if (isBlinded || !['hidden', 'undetected'].includes(state)) return [];
+  const factors = [];
+  if (hasVision === false) factors.push({ reason: 'OBSERVER_NO_VISION', slug: 'no-vision' });
+  if (!throughDarkness && visionAnalyzer.hasLineOfSight?.(observer, target) === false) {
+    factors.push({ reason: 'NO_LINE_OF_SIGHT', slug: 'no-line-of-sight' });
+  }
+  return factors;
 }
 
 /**
@@ -1241,6 +1260,25 @@ export class Pf2eVisionerApi {
         }
       }
 
+      const sightFactors = getSightUnavailableFactors({
+        state: resolvedVisibility,
+        isBlinded,
+        hasVision: visionCaps.hasVision,
+        throughDarkness: rayDarkness,
+        visionAnalyzer,
+        observer: observerToken,
+        target: targetToken,
+      });
+      const sightUnavailable = sightFactors.length > 0;
+      for (const factor of sightFactors) {
+        reasons.push(
+          game.i18n.localize(
+            `PF2E_VISIONER.VISIBILITY_FACTORS.REASONS.${factor.reason}`,
+          ),
+        );
+        slugs.push(factor.slug);
+      }
+
       // 4. SPECIAL SENSE DETECTION (can detect otherwise hidden targets)
       // Helper to determine acuity of a sense
       const getSenseAcuity = (senseType) => {
@@ -1302,6 +1340,7 @@ export class Pf2eVisionerApi {
       if (sensingSummary.precise) {
         for (const sense of sensingSummary.precise) {
           const senseType = sense.type;
+          if (senseType === TEMPERATURE_SENSE && sightUnavailable) continue;
           // Skip lifesense and tremorsense (already handled above)
           // Skip visual senses (they're not "special" detection)
           if (
@@ -1348,7 +1387,8 @@ export class Pf2eVisionerApi {
           slugs.push('hearing');
         } else if (
           hasHearing &&
-          (lightingFactor === 'darkness' ||
+          (sightUnavailable ||
+            lightingFactor === 'darkness' ||
             (typeof lightingFactor === 'string' && lightingFactor.includes('magicalDarkness')))
         ) {
           // Target is hidden in darkness but can be heard
@@ -1519,7 +1559,7 @@ export class Pf2eVisionerApi {
 
       return {
         state: resolvedVisibility,
-        lighting: lightingFactor,
+        lighting: sightUnavailable ? null : lightingFactor,
         reasons: dedupedReasons,
         slugs: dedupedSlugs,
       };

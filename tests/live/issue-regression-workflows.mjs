@@ -15,6 +15,8 @@ export const issueRegressionCases = [
   scenario('regression-walking-torch-lights-others', { darkness: true, secondObserver: true }),
   scenario('regression-diversion-ends-with-turn', { darkness: true }),
   scenario('regression-drop-hide-in-the-open', { settings: ['avsDropHideWithoutCover'] }),
+  scenario('regression-wall-is-the-reason'),
+  scenario('regression-temperature-sense-from-details'),
 ];
 
 async function moveTwice(c, { first, second, delay }) {
@@ -232,6 +234,53 @@ async function dropHideInTheOpen(c) {
   await c.check({ state: 'observed' }, true, 'hide-dropped-in-the-open');
 }
 
+async function readFactors(c, { from, to }) {
+  return c.gm.evaluate(async ({ f, from, to }) => {
+    const { Pf2eVisionerApi } = await import('/modules/pf2e-visioner/scripts/api.js');
+    return Pf2eVisionerApi.getVisibilityFactors(f[from], f[to]);
+  }, { f: c.fixture, from, to });
+}
+
+async function checkFactors(c, pair, expected, label) {
+  const deadline = Date.now() + 30000;
+  let factors;
+  do {
+    factors = await readFactors(c, pair);
+    if (factors?.state === expected.state) break;
+    await c.gm.waitForTimeout(250);
+  } while (Date.now() < deadline);
+  c.equal(factors?.state, expected.state, `${label}: state`);
+  c.equal(factors.lighting, expected.lighting, `${label}: lighting`);
+  c.equal(factors.slugs.join(), expected.slugs.join(), `${label}: reasons`);
+  c.assert(factors.reasons.every(reason => !reason.includes('PF2E_VISIONER.')), `${label}: reasons are localized`);
+}
+
+async function wallIsTheReason(c) {
+  const pair = { from: 'observer', to: 'target' };
+  await checkFactors(c, pair, { state: 'observed', lighting: 'bright', slugs: ['bright-light'] }, 'open');
+  await createWall(c, [650, 0, 650, 1400]);
+  await checkFactors(c, pair, { state: 'undetected', lighting: null, slugs: ['no-line-of-sight'] }, 'wall');
+}
+
+async function setTargetPerception(c, { details, traits = [] }) {
+  await c.gm.evaluate(async ({ f, details, traits }) => {
+    await canvas.tokens.get(f.target).actor.update({
+      'system.perception.vision': false, 'system.perception.senses': [], 'system.perception.details': details,
+    });
+    await canvas.tokens.get(f.observer).actor.update({ 'system.traits.value': traits });
+  }, { f: c.fixture, details, traits });
+}
+
+async function temperatureSenseFromDetails(c) {
+  const pair = { from: 'target', to: 'observer' };
+  await setTargetPerception(c, { details: '' });
+  await checkFactors(c, pair, { state: 'hidden', lighting: null, slugs: ['no-vision', 'hearing'] }, 'no-vision');
+  await setTargetPerception(c, { details: 'temperature sense (precise) 60 feet' });
+  await checkFactors(c, pair, { state: 'observed', lighting: 'bright', slugs: ['temperature-sense'] }, 'temperature-sense');
+  await createWall(c, [650, 0, 650, 1400]);
+  await checkFactors(c, pair, { state: 'undetected', lighting: null, slugs: ['no-vision', 'no-line-of-sight'] }, 'wall');
+}
+
 export const issueRegressionWorkflows = {
   'regression-rapid-moves-keep-avs-running': rapidMoves,
   'regression-take-cover-in-darkness': takeCoverInDarkness,
@@ -242,4 +291,6 @@ export const issueRegressionWorkflows = {
   'regression-walking-torch-lights-others': walkingTorch,
   'regression-diversion-ends-with-turn': diversionEndsWithTurn,
   'regression-drop-hide-in-the-open': dropHideInTheOpen,
+  'regression-wall-is-the-reason': wallIsTheReason,
+  'regression-temperature-sense-from-details': temperatureSenseFromDetails,
 };

@@ -148,6 +148,8 @@
       "magicsense_description": "You can sense magical auras or effects within range.",
       "electromagnetic_sense": "Electromagnetic Sense",
       "electromagnetic_sense_description": "You can detect electrical and magnetic phenomena within range.",
+      "temperature_sense": "Temperature Sense",
+      "temperature_sense_description": "You can detect living creatures and other heat sources within range.",
       "motion_sense": "Motion Sense",
       "motion_sense_description": "You can detect motion in your surroundings within range.",
       "spiritsense": "Spiritsense",
@@ -1607,6 +1609,8 @@
         "greaterMagicalDarkness": "Greater Magical Darkness"
       },
       "REASONS": {
+        "NO_LINE_OF_SIGHT": "No line of sight to target (wall or other obstacle in the way)",
+        "OBSERVER_NO_VISION": "Observer has no vision",
         "OBSERVER_BLINDED": "Observer is blinded (cannot use visual senses)",
         "OBSERVER_BLINDED_DEAFENED": "Observer is blinded and deafened (cannot use vision or hearing)",
         "OBSERVER_DEAFENED_INVISIBLE": "Observer is deafened (cannot hear invisible target)",

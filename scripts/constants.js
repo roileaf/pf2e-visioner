@@ -395,6 +395,18 @@ export const SPECIAL_SENSES = {
     icon: 'fas fa-running',
     hasRangeLimit: true,
   },
+  'temperature-sense': {
+    label: 'PF2E_VISIONER.SPECIAL_SENSES.temperature_sense',
+    description: 'PF2E_VISIONER.SPECIAL_SENSES.temperature_sense_description',
+    type: 'imprecise',
+    defaultRange: 30,
+    detectsLiving: true,
+    detectsUndead: false,
+    detectsConstructs: false,
+    canDistinguish: false,
+    icon: 'fas fa-temperature-high',
+    hasRangeLimit: true,
+  },
   spiritsense: {
     label: 'PF2E_VISIONER.SPECIAL_SENSES.spiritsense',
     description: 'PF2E_VISIONER.SPECIAL_SENSES.spiritsense_description',

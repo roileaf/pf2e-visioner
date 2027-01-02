@@ -24,6 +24,7 @@ import {
   canApparitionSenseDetect,
   getApparitionSenseFromFeats,
 } from '../apparition-sense.js';
+import { TEMPERATURE_SENSE, getTemperatureSenseFromDetails } from '../temperature-sense.js';
 import { calculateDistanceInFeet } from '../../helpers/geometry-utils.js';
 import { getTokenVerticalSpanFt } from '../../helpers/size-elevation-utils.js';
 import { doesWallSenseBlockFromPoint } from '../../helpers/wall-sense-utils.js';
@@ -2037,6 +2038,7 @@ export class VisionAnalyzer {
     }
 
     this.#applyApparitionSense(enhanced, actor);
+    this.#applyTemperatureSense(enhanced, actor);
 
     return enhanced;
   }
@@ -2046,6 +2048,13 @@ export class VisionAnalyzer {
     if (sensing.imprecise[APPARITION_SENSE] !== undefined) return;
     const sense = getApparitionSenseFromFeats(actor);
     if (sense) sensing.imprecise[APPARITION_SENSE] = sense.range;
+  }
+
+  #applyTemperatureSense(sensing, actor) {
+    if (sensing.precise[TEMPERATURE_SENSE] !== undefined) return;
+    if (sensing.imprecise[TEMPERATURE_SENSE] !== undefined) return;
+    const sense = getTemperatureSenseFromDetails(actor);
+    if (sense) sensing[sense.acuity][TEMPERATURE_SENSE] = sense.range;
   }
 
   #applySceneHearingRange(sensing) {

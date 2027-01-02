@@ -1,6 +1,6 @@
 # Automated live coverage inventory
 
-**322 automated scenarios; zero guided scenarios.** The former 24 manual reviews
+**324 automated scenarios; zero guided scenarios.** The former 24 manual reviews
 became 42 separate automated workflows. Counts describe executable definitions,
 not successful live verification or exhaustive line/branch coverage.
 
@@ -25,7 +25,7 @@ harness camera also avoids an unrelated Combater toolbar obstruction.
 
 The complete unit/integration suite passed 533 suites / 5,084 tests, and the live
 harness passed 54 checks. This run does not certify every configuration combination,
-all region event masks, every third-party module, or the full 322-scenario catalog.
+all region event masks, every third-party module, or the full 324-scenario catalog.
 Earlier runs and their boundaries below remain historical evidence.
 
 Four `region-multilevel-*` workflows passed 86 assertions on Foundry 14.367 /
