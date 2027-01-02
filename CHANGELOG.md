@@ -1,5 +1,16 @@
 # Changelog
 
+## [8.18.7] - 2027-01-02
+
+### Added
+
+- **French text for Drop Hide Results in the Open.**
+
+### Fixed
+
+- **Creatures with temperature sense treated everyone as hidden.** Starfinder 2e creatures such as the Thermatrod have no vision, and the system lists their temperature sense only as text, so Visioner thought they could only hear. Visioner now reads it: living creatures and creatures with the fire trait are observed within its range when nothing blocks the line between them. This works with the English creature text. To use it with a translated creature, add the sense in the creature's details in English.
+- **The visibility explanation blamed the light when a wall was in the way.** It now says there is no line of sight, or that the observer has no vision, and no longer shows the light level in those cases.
+
 ## [8.18.6] - 2027-01-01
 
 ### Added
